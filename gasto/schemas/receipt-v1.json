@@ -160,6 +160,10 @@
           "type": "number",
           "description": "The final amount reported as payable on the receipt."
         },
+        "changeDue": {
+          "type": "number",
+          "description": "The change returned to the customer, in BRL, as reported on the receipt."
+        },
         "totalTaxes": {
           "type": "number",
           "description": "The total incident taxes reported on the receipt."

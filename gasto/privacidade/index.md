@@ -29,7 +29,7 @@ Na versão atual, o Gastô não envia os dados extraídos da nota nem a página 
 
 ## Armazenamento
 
-O histórico de notas fica em memória enquanto o aplicativo está em execução. O Gastô não salva esse histórico no dispositivo nem em servidores e não faz backup automático dos dados. As preferências de ajuste do aplicativo são guardadas no próprio dispositivo.
+O histórico de notas fica em memória enquanto o aplicativo está em execução. O Gastô não salva esse histórico no dispositivo nem em servidores e não faz backup automático dos dados. As preferências de ajuste do aplicativo são guardadas no próprio dispositivo. O estado das dicas de uso também é salvo localmente, para lembrar quais dicas foram dispensadas e quais ações já foram realizadas, sem envio ao desenvolvedor.
 
 ## Importação e exportação de arquivos JSON
 
@@ -40,6 +40,14 @@ O arquivo exportado preserva os parâmetros do link de consulta, que podem inclu
 Você pode exportar uma nota individualmente ou usar **Exportar seleção** no histórico para gerar um arquivo JSON separado para cada nota selecionada.
 
 Ao exportar, poderá guardar os arquivos localmente ou escolher o seu iCloud Drive para manter cópias privadas. Caso escolha outro destino ou compartilhe os arquivos, as cópias estarão sujeitas às regras do serviço ou do destinatário escolhido. Você pode apagar os arquivos exportados via sistema de arquivos ou pelo serviço em que os salvou.
+
+## Contato para suporte e sugestões
+
+Você pode enviar sugestões e relatar problemas pelo menu de contato em Ajustes ou pelo endereço support@sogari.cc. Ao relatar um problema pelo aplicativo, o texto inicial da mensagem inclui o modelo geral do dispositivo, o nome e a versão do sistema e a versão e o número da compilação do Gastô. Você pode revisar e alterar a mensagem antes de enviá-la. O aplicativo não envia o e-mail automaticamente.
+
+Ao receber sua mensagem, teremos acesso ao endereço de e-mail do remetente, ao nome que o serviço de e-mail informar e ao conteúdo e aos anexos que você enviar. Usaremos esses dados para responder, investigar problemas e avaliar sugestões de melhoria do Gastô.
+
+Manteremos a correspondência de suporte e sugestões enquanto o atendimento estiver em andamento e por até 30 dias após seu encerramento. Se uma obrigação legal ou uma controvérsia em andamento exigir retenção por mais tempo, conservaremos apenas as informações necessárias pelo prazo aplicável.
 
 ## Seus direitos e como entrar em contato
 
