@@ -17,7 +17,7 @@ O Gastô usa a câmera apenas para ler o código QR. Durante a leitura, o aplica
 
 Para buscar a nota, o Gastô faz uma consulta por HTTPS ao endereço indicado no link. O aplicativo limita a consulta e eventuais redirecionamentos a endereços sob o domínio `gov.br`. O servidor que recebe a consulta tem acesso aos parâmetros do link e pode receber dados da conexão, como o endereço IP.
 
-O Gastô processa a resposta no dispositivo, extraindo os dados do estabelecimento, itens comprados e seus detalhes, totais, formas e valores de pagamento e metadados fiscais da nota. O Gastô também inclui a versão do aplicativo nos dados da importação.
+O Gastô processa a resposta no dispositivo, extraindo os dados do estabelecimento, itens comprados e seus detalhes, totais, formas e valores de pagamento e metadados fiscais da nota. Para comparar preços, o Gastô pode inferir no dispositivo as quantidades contidas nas embalagens a partir das descrições dos itens e converter as medidas informadas na nota.
 
 O Gastô identifica o município do emitente pelo endereço informado na nota. Quando consegue resolver o município, o aplicativo guarda o código IBGE do município, seu fuso horário e a data e hora de emissão. A consulta à tabela de municípios e fusos horários ocorre no dispositivo.
 
@@ -33,11 +33,13 @@ O histórico de notas fica em memória enquanto o aplicativo está em execução
 
 ## Importação e exportação de arquivos JSON
 
-Ao selecionar **Importar JSON**, você pode escolher um ou mais arquivos. O Gastô lê no dispositivo os dados das notas e os metadados de importação salvos nesses arquivos. Essa opção não consulta o portal fiscal nem solicita a localização do dispositivo.
+Ao selecionar **Importar JSON**, você pode escolher um ou mais arquivos. O Gastô lê no dispositivo os dados das notas e os metadados de importação salvos nesses arquivos. A leitura do arquivo ocorre sem consulta ao portal fiscal ou acesso à localização do dispositivo.
 
-O arquivo exportado preserva os parâmetros do link de consulta, que podem incluir CPF ou outro identificador do destinatário. Quem receber o arquivo poderá usar o link para consultar a nota. Quando disponíveis, o código IBGE do município do emitente e a data e hora de emissão também são incluídos no arquivo.
+O JSON exportado inclui uma assinatura de autenticação do Gastô. O aplicativo guarda a chave no Chaves do dispositivo e a chave pode ser sincronizada entre dispositivos da mesma Conta Apple pelo Chaves do iCloud, quando ativado. A sincronização da chave não envia os dados da nota. A verificação do arquivo ocorre no dispositivo. Se o arquivo não puder ser verificado, a opção **Buscar no portal** consulta a nota usando a chave de acesso e descarta as anotações do arquivo. A autenticidade da nota fiscal é determinada pelo emissor.
 
-Você pode exportar uma nota individualmente ou usar **Exportar seleção** no histórico para gerar um arquivo JSON separado para cada nota selecionada.
+O arquivo exportado preserva os parâmetros do link de consulta, que podem incluir CPF ou outro identificador do destinatário. Quem receber o arquivo poderá usar o link para consultar a nota. Quando disponíveis, o arquivo também inclui o código IBGE do município do emitente, a data e hora de emissão e as quantidades registradas para a comparação de preços.
+
+Você pode exportar uma nota individualmente ou usar **Exportar seleção** na busca de notas fiscais para gerar um arquivo JSON separado para cada nota selecionada.
 
 Ao exportar, poderá guardar os arquivos localmente ou escolher o seu iCloud Drive para manter cópias privadas. Caso escolha outro destino ou compartilhe os arquivos, as cópias estarão sujeitas às regras do serviço ou do destinatário escolhido. Você pode apagar os arquivos exportados via sistema de arquivos ou pelo serviço em que os salvou.
 
@@ -67,13 +69,14 @@ Quando a opção está ativada, o Gastô calcula a contagem de amostras, a soma,
 
 - Duração das requisições ao portal fiscal, incluindo as que falham.
 - Duração da análise do HTML recebido do portal.
-- Duração do processamento das buscas no histórico de notas.
-- Duração do processamento das buscas no catálogo de produtos.
+- Duração do processamento das buscas por notas fiscais.
+- Duração do processamento das buscas por produtos.
+- Duração do processamento das buscas por categorias e resumos personalizados do orçamento.
 - Tamanho em bytes do HTML recebido nas importações concluídas pelo portal.
 
-As três métricas de importação pelo portal são agrupadas pela UF do emitente, extraída da chave de acesso da nota no dispositivo. Esses grupos permitem acompanhar o desempenho das importações e sua distribuição por UF.
+As métricas de importação pelo portal são agrupadas pela UF do emitente, extraída da chave de acesso da nota no dispositivo. Esses grupos permitem acompanhar o desempenho das importações e sua distribuição por UF.
 
-As duas métricas de busca são registradas somente quando o resultado ainda não está em cache, sem contar a espera enquanto você digita, e são agrupadas por faixa de quantidade de notas no histórico ou de produtos no catálogo.
+As métricas de busca em notas e produtos são registradas quando o resultado ainda não está em cache, sem contar a espera enquanto você digita, e são agrupadas por faixa de quantidade de notas ou produtos. A busca no orçamento é medida quando você muda o termo de uma busca não vazia e há categorias ou resumos personalizados para consultar. As faixas dessa métrica consideram o número de categorias e resumos personalizados, as atribuições de classes de produtos às categorias e os vínculos de categorias ativas com resumos.
 
 Os resumos ficam em memória. Quando o aplicativo passa para segundo plano, o Gastô tenta enviar os resumos, a versão do aplicativo e a versão do iOS por HTTPS a um serviço hospedado na Cloudflare. O Workers Analytics Engine registra o horário de recebimento e armazena os resumos por três meses. O desenvolvedor usa esses dados para acompanhar o desempenho do Gastô.
 

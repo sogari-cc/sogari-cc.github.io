@@ -27,6 +27,22 @@
       "type": "integer",
       "description": "The seven-digit IBGE code of the issuer's municipality, when the issuance details can be resolved."
     },
+    "authentication": {
+      "type": "object",
+      "description": "Gastô export authentication. Version 1 authenticates the compact, sorted-key export JSON without this field, using the Gastô receipt export v1 domain prefix.",
+      "properties": {
+        "version": { "const": 1 },
+        "keyID": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 identifier of the export key." },
+        "tag": { "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$", "description": "Base64-encoded HMAC-SHA-256 authentication tag." }
+      },
+      "required": ["version", "keyID", "tag"],
+      "additionalProperties": false
+    },
+    "unitAmounts": {
+      "type": "array",
+      "description": "Amounts in price-history units represented by one unit sold. This array has the same length and order as receipt.items. A null entry means no recorded amounts for the corresponding item.",
+      "items": { "anyOf": [{ "$ref": "#/$defs/ReceiptUnitAmounts" }, { "type": "null" }] }
+    },
     "$schema": {
       "type": "string",
       "format": "uri",
@@ -39,6 +55,7 @@
     "accessKey",
     "url",
     "receipt",
+    "authentication",
     "$schema"
   ],
   "dependentRequired": {
@@ -47,6 +64,38 @@
     ]
   },
   "$defs": {
+    "ReceiptUnitAmounts": {
+      "type": "object",
+      "properties": {
+        "package": { "const": 1 },
+        "unknown": {
+          "type": "object",
+          "properties": { "symbol": { "type": "string" } },
+          "additionalProperties": false
+        },
+        "count": { "type": "integer", "minimum": 1 },
+        "countUnit": { "type": "string" },
+        "meters": { "type": "number", "exclusiveMinimum": 0 },
+        "squareMeters": { "type": "number", "exclusiveMinimum": 0 },
+        "kilograms": { "type": "number", "exclusiveMinimum": 0 },
+        "liters": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "oneOf": [
+        { "required": ["package"], "not": { "required": ["unknown"] } },
+        { "required": ["unknown"], "maxProperties": 1 },
+        {
+          "maxProperties": 1,
+          "oneOf": [
+            { "required": ["meters"] },
+            { "required": ["squareMeters"] },
+            { "required": ["kilograms"] },
+            { "required": ["liters"] }
+          ]
+        }
+      ],
+      "dependentRequired": { "countUnit": ["count"] },
+      "additionalProperties": false
+    },
     "Receipt": {
       "type": "object",
       "properties": {
@@ -107,7 +156,7 @@
       "properties": {
         "id": {
           "type": "integer",
-          "description": "The zero-based position of the item row on the source document."
+          "description": "The item's zero-based position in receipt.items. It must match the array index."
         },
         "name": {
           "type": "string",
@@ -123,7 +172,7 @@
         },
         "unit": {
           "type": "string",
-          "description": "The unit of measure of the product, if present."
+          "description": "The selling symbol as written on the receipt, if present."
         },
         "unitPrice": {
           "type": "number",
