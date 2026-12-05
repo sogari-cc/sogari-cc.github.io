@@ -5,102 +5,35 @@
   "description": "The JSON format written by Gastô when exporting an imported NFC-e receipt.",
   "type": "object",
   "properties": {
-    "accessKey": {
-      "type": "string",
-      "description": "The access key identifying the receipt in the tax authority."
-    },
-    "url": {
-      "type": "string",
-      "format": "uri",
-      "description": "The receipt portal URL requested by the importer."
-    },
-    "receipt": {
-      "$ref": "#/$defs/Receipt",
-      "description": "The receipt data parsed from the portal response."
-    },
-    "issuedAt": {
-      "type": "string",
-      "format": "date-time",
-      "description": "The issuance instant in the issuer's time zone, when the issuance details can be resolved."
-    },
-    "municipalityCode": {
-      "type": "integer",
-      "description": "The seven-digit IBGE code of the issuer's municipality, when the issuance details can be resolved."
-    },
-    "authentication": {
-      "type": "object",
-      "description": "Gastô export authentication. Version 1 authenticates the compact, sorted-key export JSON without this field, using the Gastô receipt export v1 domain prefix.",
-      "properties": {
-        "version": { "const": 1 },
-        "keyID": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 identifier of the export key." },
-        "tag": { "type": "string", "pattern": "^[A-Za-z0-9+/]{43}=$", "description": "Base64-encoded HMAC-SHA-256 authentication tag." }
-      },
-      "required": ["version", "keyID", "tag"],
-      "additionalProperties": false
-    },
-    "unitAmounts": {
-      "type": "array",
-      "description": "Amounts in price-history units represented by one unit sold. This array has the same length and order as receipt.items.",
-      "items": { "$ref": "#/$defs/ReceiptUnitAmounts" },
-      "minItems": 1
-    },
     "$schema": {
       "type": "string",
       "format": "uri",
       "description": "The public JSON Schema URL for this receipt export.",
       "const": "https://sogari.cc/gasto/schemas/receipt-v1.json"
+    },
+    "authentication": {
+      "$ref": "#/$defs/ReceiptExportAuthentication",
+      "description": "Gastô export authentication. Version 1 authenticates the compact, sorted-key receipt object using the Gastô receipt export v1 domain prefix."
+    },
+    "receipt": {
+      "$ref": "#/$defs/Receipt",
+      "description": "The imported receipt and any recorded unit amounts."
     }
   },
   "additionalProperties": false,
   "required": [
-    "accessKey",
-    "url",
-    "receipt",
+    "$schema",
     "authentication",
-    "unitAmounts",
-    "$schema"
+    "receipt"
   ],
-  "dependentRequired": {
-    "municipalityCode": [
-      "issuedAt"
-    ]
-  },
   "$defs": {
-    "ReceiptUnitAmounts": {
-      "type": "object",
-      "properties": {
-        "package": { "const": 1 },
-        "unknown": {
-          "type": "object",
-          "properties": { "symbol": { "type": "string" } },
-          "additionalProperties": false
-        },
-        "count": { "type": "integer", "minimum": 1 },
-        "countUnit": { "type": "string" },
-        "meters": { "type": "number", "exclusiveMinimum": 0 },
-        "squareMeters": { "type": "number", "exclusiveMinimum": 0 },
-        "kilograms": { "type": "number", "exclusiveMinimum": 0 },
-        "liters": { "type": "number", "exclusiveMinimum": 0 }
-      },
-      "oneOf": [
-        { "required": ["package"], "not": { "required": ["unknown"] } },
-        { "required": ["unknown"], "maxProperties": 1 },
-        {
-          "maxProperties": 1,
-          "oneOf": [
-            { "required": ["meters"] },
-            { "required": ["squareMeters"] },
-            { "required": ["kilograms"] },
-            { "required": ["liters"] }
-          ]
-        }
-      ],
-      "dependentRequired": { "countUnit": ["count"] },
-      "additionalProperties": false
-    },
     "Receipt": {
       "type": "object",
       "properties": {
+        "source": {
+          "$ref": "#/$defs/ReceiptSource",
+          "description": "The portal URL, access key, and issuance details when available."
+        },
         "merchant": {
           "$ref": "#/$defs/ReceiptMerchant",
           "description": "The issuing merchant's details, if present."
@@ -127,13 +60,48 @@
         "metadata": {
           "$ref": "#/$defs/ReceiptMetadata",
           "description": "The receipt's issuance and authorization details, if present."
+        },
+        "unitAmounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReceiptUnitAmounts"
+          },
+          "description": "Amounts in price-history units represented by one unit sold, in the same order as items.",
+          "minItems": 1
         }
       },
       "additionalProperties": false,
       "required": [
+        "source",
         "items",
         "payments"
       ]
+    },
+    "ReceiptSource": {
+      "type": "object",
+      "properties": {
+        "accessKey": {
+          "type": "string",
+          "description": "The access key identifying the receipt in the tax authority."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The receipt portal URL requested by the importer."
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The issuance instant in the issuer's time zone, when the issuance details can be resolved."
+        },
+        "municipalityCode": {
+          "type": "integer",
+          "description": "The seven-digit IBGE code of the issuer's municipality, when the issuance details can be resolved."
+        }
+      },
+      "required": ["accessKey", "url"],
+      "dependentRequired": { "municipalityCode": ["issuedAt"] },
+      "additionalProperties": false
     },
     "ReceiptMerchant": {
       "type": "object",
@@ -291,6 +259,72 @@
         "production",
         "staging"
       ]
+    },
+    "ReceiptUnitAmounts": {
+      "type": "object",
+      "properties": {
+        "package": { "description": "One package per unit sold when sold by the package.", "const": 1 },
+        "unknown": {
+          "$ref": "#/$defs/ReceiptUnitAmounts.Unknown",
+          "description": "Selling symbol without a recognized dimension."
+        },
+        "count": { "type": "integer", "description": "The number of pieces or other counted items per unit sold.", "minimum": 1 },
+        "countUnit": { "type": "string", "description": "The singular name of the counted item, such as \"folha\"." },
+        "meters": { "type": "number", "description": "The length in meters per unit sold.", "exclusiveMinimum": 0 },
+        "squareMeters": { "type": "number", "description": "The area in square meters per unit sold.", "exclusiveMinimum": 0 },
+        "kilograms": { "type": "number", "description": "The mass in kilograms per unit sold.", "exclusiveMinimum": 0 },
+        "liters": { "type": "number", "description": "The volume in liters per unit sold.", "exclusiveMinimum": 0 }
+      },
+      "oneOf": [
+        { "required": ["package"], "not": { "required": ["unknown"] } },
+        { "required": ["unknown"], "maxProperties": 1 },
+        {
+          "maxProperties": 1,
+          "oneOf": [
+            { "required": ["meters"] },
+            { "required": ["squareMeters"] },
+            { "required": ["kilograms"] },
+            { "required": ["liters"] }
+          ]
+        }
+      ],
+      "dependentRequired": { "countUnit": ["count"] },
+      "additionalProperties": false
+    },
+    "ReceiptExportAuthentication": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The authentication format version.",
+          "const": 1
+        },
+        "keyID": {
+          "type": "string",
+          "description": "SHA-256 identifier of the export key.",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "tag": {
+          "type": "string",
+          "description": "Base64-encoded HMAC-SHA-256 authentication tag.",
+          "pattern": "^[A-Za-z0-9+/]{43}=$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "keyID",
+        "tag"
+      ]
+    },
+    "ReceiptUnitAmounts.Unknown": {
+      "type": "object",
+      "properties": {
+        "symbol": {
+          "type": "string",
+          "description": "The original selling symbol, when present on the receipt."
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

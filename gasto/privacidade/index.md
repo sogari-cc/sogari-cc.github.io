@@ -29,7 +29,7 @@ Na versão atual, o Gastô não envia os dados extraídos da nota nem a página 
 
 ## Armazenamento
 
-O histórico de notas fica em memória enquanto o aplicativo está em execução. O Gastô não salva esse histórico no dispositivo nem em servidores e não faz backup automático dos dados. As preferências de ajuste do aplicativo são guardadas no próprio dispositivo. O estado das dicas de uso também é salvo localmente, para lembrar quais dicas foram dispensadas e quais ações já foram realizadas, sem envio ao desenvolvedor.
+O Gastô guarda o histórico de notas na área privada do aplicativo no dispositivo. As notas movidas para a lixeira permanecem no dispositivo até serem restauradas ou excluídas definitivamente. Os arquivos do histórico são excluídos dos backups do sistema e não são enviados a servidores do desenvolvedor. As preferências de ajuste do aplicativo são guardadas no próprio dispositivo. O estado das dicas de uso também é salvo localmente, para lembrar quais dicas foram dispensadas e quais ações já foram realizadas, sem envio ao desenvolvedor.
 
 ## Importação e exportação de arquivos JSON
 
@@ -73,24 +73,23 @@ Quando a opção está ativada, o Gastô calcula a contagem de amostras, a soma,
 - Duração do processamento das buscas por produtos.
 - Duração do processamento das buscas por categorias e resumos personalizados do orçamento.
 - Tamanho em bytes do HTML recebido nas importações concluídas pelo portal.
+- Duração das tentativas de sincronização de notas pelo iCloud, agrupadas por faixa de quantidade de notas transferidas e por sucesso ou falha.
 
 As métricas de importação pelo portal são agrupadas pela UF do emitente, extraída da chave de acesso da nota no dispositivo. Esses grupos permitem acompanhar o desempenho das importações e sua distribuição por UF.
 
-As métricas de busca em notas e produtos são registradas quando o resultado ainda não está em cache, sem contar a espera enquanto você digita, e são agrupadas por faixa de quantidade de notas ou produtos. A busca no orçamento é medida quando você muda o termo de uma busca não vazia e há categorias ou resumos personalizados para consultar. As faixas dessa métrica consideram o número de categorias e resumos personalizados, as atribuições de classes de produtos às categorias e os vínculos de categorias ativas com resumos.
+As métricas de busca em notas e produtos são registradas quando o resultado ainda não está em cache, sem contar a espera enquanto você digita, e são agrupadas por faixa de quantidade de notas ou produtos. A busca no orçamento é medida quando você muda o termo de uma busca não vazia e há categorias ou resumos personalizados para consultar. As faixas dessa métrica consideram o número de categorias e resumos personalizados, as atribuições de classes de produtos às categorias e os vínculos de categorias ativas com resumos. As três métricas de busca também agrupam as medições por faixa de tamanho, em bytes, do texto pesquisável normalizado.
 
 Os resumos ficam em memória. Quando o aplicativo passa para segundo plano, o Gastô tenta enviar os resumos, a versão do aplicativo e a versão do iOS por HTTPS a um serviço hospedado na Cloudflare. O Workers Analytics Engine registra o horário de recebimento e armazena os resumos por três meses. O desenvolvedor usa esses dados para acompanhar o desempenho do Gastô.
 
-Enquanto **Estatísticas de uso** estiver ativada, a opção **Relatórios enviados** em Ajustes permite consultar a data, a hora e o JSON de cada envio bem-sucedido da sessão atual. Essa lista fica apenas em memória e é descartada quando o aplicativo é encerrado.
+A opção **Relatórios enviados** aparece em Ajustes após o primeiro envio bem-sucedido da sessão. Você pode consultar a data, a hora e o JSON de cada envio dessa sessão, mesmo depois de desativar **Estatísticas de uso**. Essa lista fica apenas em memória e é descartada quando o aplicativo é encerrado.
 
 O Gastô não inclui no envio links, chaves de acesso, termos de busca, itens ou valores das notas, localização do dispositivo ou identificadores da conta ou do dispositivo. A Cloudflare recebe o endereço IP da conexão. O serviço usa esse endereço para limitar o volume de requisições e não o grava no conjunto de dados de estatísticas.
 
-## Funcionalidades futuras e opcionais
+## Sincronização opcional pelo iCloud
 
-Os recursos abaixo ainda não estão disponíveis. A presente política está atrelada à versão do aplicativo instalada em seu dispositivo. Ao oferecer um novo recurso, o Gastô apresentará a finalidade, os dados envolvidos, quem poderá acessá-los e como desativar a participação.
+Ao ativar **Sincronizar notas pelo iCloud**, você permite que o Gastô sincronize suas notas fiscais, incluindo seu conteúdo, o estado na lixeira e as exclusões definitivas. Os registros ficam no banco de dados privado do Gastô no Apple CloudKit, vinculado à sua Conta Apple. Após uma exclusão definitiva, o registro de sincronização conserva a chave de acesso e as datas de alteração para impedir que cópias antigas reapareçam.
 
-### Backup integrado
-
-Se o Gastô oferecer backup integrado, o recurso será ativado somente com sua autorização. As cópias serão armazenadas na base de dados privada do Gastô no CloudKit, vinculada à sua conta do iCloud. A autorização para o backup se limita a essa finalidade. Você poderá desativar a opção a qualquer momento nos ajustes do aplicativo.
+A opção vem desativada. Você pode desativá-la a qualquer momento nos ajustes em cada dispositivo que utilizar. As notas continuam disponíveis no dispositivo e os registros já enviados ficam no banco de dados privado associado à sua Conta Apple. Ao reativar a opção na mesma conta, o Gastô concilia as alterações locais com as que chegaram ao iCloud.
 
 ## Atualizações desta política
 
