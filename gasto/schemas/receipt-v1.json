@@ -40,8 +40,9 @@
     },
     "unitAmounts": {
       "type": "array",
-      "description": "Amounts in price-history units represented by one unit sold. This array has the same length and order as receipt.items. A null entry means no recorded amounts for the corresponding item.",
-      "items": { "anyOf": [{ "$ref": "#/$defs/ReceiptUnitAmounts" }, { "type": "null" }] }
+      "description": "Amounts in price-history units represented by one unit sold. This array has the same length and order as receipt.items.",
+      "items": { "$ref": "#/$defs/ReceiptUnitAmounts" },
+      "minItems": 1
     },
     "$schema": {
       "type": "string",
@@ -56,6 +57,7 @@
     "url",
     "receipt",
     "authentication",
+    "unitAmounts",
     "$schema"
   ],
   "dependentRequired": {
