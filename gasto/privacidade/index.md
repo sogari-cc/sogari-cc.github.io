@@ -11,37 +11,27 @@ lang: pt-BR
 
 ## Importação de notas fiscais
 
-O Gastô permite importar uma nota fiscal eletrônica de consumidor (NFC-e) pelo link de consulta. A consulta começa assim que a câmera lê o código QR ou quando você toca em **Importar via link** após informar o endereço manualmente.
+O Gastô importa notas fiscais eletrônicas de consumidor (NFC-e) pelo link de consulta ou pela chave de acesso. O aplicativo lê o QR Code ou reconhece a chave impressa no dispositivo, usando a câmera ou uma imagem selecionada. O Gastô não grava nem envia as imagens usadas na leitura.
 
-O Gastô usa a câmera apenas para ler o código QR. Durante a leitura, o aplicativo não grava nem envia imagens da câmera.
+O Gastô consulta a nota por HTTPS e restringe a consulta e os redirecionamentos a endereços sob o domínio `gov.br`. O servidor consultado recebe os parâmetros do link e pode receber dados da conexão, como o endereço IP.
 
-Para buscar a nota, o Gastô faz uma consulta por HTTPS ao endereço indicado no link. O aplicativo limita a consulta e eventuais redirecionamentos a endereços sob o domínio `gov.br`. O servidor que recebe a consulta tem acesso aos parâmetros do link e pode receber dados da conexão, como o endereço IP.
+No dispositivo, o Gastô extrai os dados do estabelecimento, dos itens, dos totais, dos pagamentos e os metadados fiscais. Para comparar preços, pode inferir quantidades das embalagens e converter medidas. Quando identifica o município do emitente, guarda o código IBGE, o fuso horário e a data e hora de emissão. A página consultada e os dados extraídos não são enviados a servidores do desenvolvedor.
 
-O Gastô processa a resposta no dispositivo, extraindo os dados do estabelecimento, itens comprados e seus detalhes, totais, formas e valores de pagamento e metadados fiscais da nota. Para comparar preços, o Gastô pode inferir no dispositivo as quantidades contidas nas embalagens a partir das descrições dos itens e converter as medidas informadas na nota.
-
-O Gastô identifica o município do emitente pelo endereço informado na nota. Quando consegue resolver o município, o aplicativo guarda o código IBGE do município, seu fuso horário e a data e hora de emissão. A consulta à tabela de municípios e fusos horários ocorre no dispositivo.
-
-O Gastô não pede nome, e-mail, CPF ou outros identificadores do comprador nem os extrai da página consultada como campos separados. Entretanto, o link de consulta poderá conter CPF ou outro identificador do destinatário, especialmente em notas emitidas em contingência. [Nota Técnica 2025.001 da NFC-e (PDF)][nota-tecnica-nfce]
-
-O Gastô usa esses parâmetros na consulta e os preserva no link do código QR gerado para compartilhamento. Quem receber esse código poderá usá-lo para consultar a nota.
-
-Na versão atual, o Gastô não envia os dados extraídos da nota nem a página consultada a servidores do desenvolvedor.
+O Gastô não solicita nem extrai separadamente identificadores do comprador. O link pode conter CPF ou outro identificador do destinatário, especialmente em notas emitidas em contingência. O Gastô usa esses parâmetros na consulta e os preserva no código QR compartilhado. Quem receber o código poderá consultar a nota. [Nota Técnica 2025.001 da NFC-e (PDF)][nota-tecnica-nfce]
 
 ## Armazenamento
 
-O Gastô guarda o histórico de notas na área privada do aplicativo no dispositivo. As notas movidas para a lixeira permanecem no dispositivo até serem restauradas ou excluídas definitivamente. Os arquivos do histórico são excluídos dos backups do sistema e não são enviados a servidores do desenvolvedor. As preferências de ajuste do aplicativo são guardadas no próprio dispositivo. O estado das dicas de uso também é salvo localmente, para lembrar quais dicas foram dispensadas e quais ações já foram realizadas, sem envio ao desenvolvedor.
+O Gastô guarda o histórico de notas, as preferências e o estado das dicas de uso na área privada do aplicativo no dispositivo, sem enviá-los a servidores do desenvolvedor. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva. Os dados locais do Gastô podem ser incluídos nos backups do sistema conforme os ajustes do dispositivo.
+
+Para apagar os dados guardados na área privada do Gastô no iPhone, mantenha o ícone do Gastô pressionado na Tela de Início, toque em **Remover App**, depois em **Apagar App** e confirme. Os dados já sincronizados com o iCloud e os backups são gerenciados separadamente. [Como apagar apps no Suporte da Apple][apagar-apps]
 
 ## Importação e exportação de arquivos JSON
 
-Ao selecionar **Importar JSON**, você pode escolher um ou mais arquivos. O Gastô lê no dispositivo os dados das notas e os metadados de importação salvos nesses arquivos. A leitura do arquivo ocorre sem consulta ao portal fiscal ou acesso à localização do dispositivo.
+O Gastô lê e verifica os arquivos JSON no dispositivo, sem consultar o portal fiscal ou acessar a localização. O aplicativo assina os arquivos exportados com uma chave guardada no sistema de chaves do dispositivo. Se você ativar o Chaves do iCloud, a chave pode ser sincronizada entre dispositivos da mesma Conta Apple, sem enviar os dados da nota. Se a verificação falhar, você pode consultar a nota no portal pela chave de acesso. Nesse caso, o Gastô descarta as anotações do arquivo. O emissor determina a autenticidade da nota fiscal.
 
-O JSON exportado inclui uma assinatura de autenticação do Gastô. O aplicativo guarda a chave no Chaves do dispositivo e a chave pode ser sincronizada entre dispositivos da mesma Conta Apple pelo Chaves do iCloud, quando ativado. A sincronização da chave não envia os dados da nota. A verificação do arquivo ocorre no dispositivo. Se o arquivo não puder ser verificado, a opção **Buscar no portal** consulta a nota usando a chave de acesso e descarta as anotações do arquivo. A autenticidade da nota fiscal é determinada pelo emissor.
+O JSON preserva o link de consulta, que pode incluir CPF ou outro identificador do destinatário. Quem receber o arquivo poderá consultar a nota pelo link. Quando disponíveis, o arquivo também inclui o código IBGE do município, a data e hora de emissão e as quantidades usadas para comparar preços.
 
-O arquivo exportado preserva os parâmetros do link de consulta, que podem incluir CPF ou outro identificador do destinatário. Quem receber o arquivo poderá usar o link para consultar a nota. Quando disponíveis, o arquivo também inclui o código IBGE do município do emitente, a data e hora de emissão e as quantidades registradas para a comparação de preços.
-
-Você pode exportar uma nota individualmente ou usar **Exportar seleção** na busca de notas fiscais para gerar um arquivo JSON separado para cada nota selecionada.
-
-Ao exportar, poderá guardar os arquivos localmente ou escolher o seu iCloud Drive para manter cópias privadas. Caso escolha outro destino ou compartilhe os arquivos, as cópias estarão sujeitas às regras do serviço ou do destinatário escolhido. Você pode apagar os arquivos exportados via sistema de arquivos ou pelo serviço em que os salvou.
+Você pode salvar ou apagar as cópias no dispositivo ou no iCloud Drive. Se escolher outro destino ou compartilhar os arquivos, as cópias ficam sujeitas às regras do serviço ou do destinatário.
 
 ## Contato para suporte e sugestões
 
@@ -49,47 +39,39 @@ Você pode enviar sugestões e relatar problemas pelo menu de contato em Ajustes
 
 Ao receber sua mensagem, teremos acesso ao endereço de e-mail do remetente, ao nome que o serviço de e-mail informar e ao conteúdo e aos anexos que você enviar. Usaremos esses dados para responder, investigar problemas e avaliar sugestões de melhoria do Gastô.
 
-Manteremos a correspondência de suporte e sugestões enquanto o atendimento estiver em andamento e por até 30 dias após seu encerramento. Se uma obrigação legal ou uma controvérsia em andamento exigir retenção por mais tempo, conservaremos apenas as informações necessárias pelo prazo aplicável.
-
 ## Seus direitos e como entrar em contato
 
 Use o contato de privacidade informado no início desta política para tirar dúvidas ou exercer seus direitos em relação aos dados pessoais tratados pelo controlador. Conforme a LGPD, você pode pedir confirmação de tratamento, acesso, correção, informação sobre compartilhamento e, quando aplicável, bloqueio, anonimização, portabilidade ou exclusão.
 
 Você também pode revogar seu consentimento e apresentar uma petição à Autoridade Nacional de Proteção de Dados (ANPD). [Direitos dos titulares na ANPD][direitos-titulares-anpd]
 
-Caso entre em contato, usaremos os dados que você fornecer para responder e atender ao pedido. Manteremos a correspondência de privacidade enquanto o pedido estiver em andamento e por até 30 dias após seu encerramento. Se uma obrigação legal ou uma controvérsia em andamento exigir retenção por mais tempo, conservaremos apenas as informações necessárias pelo prazo aplicável.
+Caso entre em contato, usaremos os dados que você fornecer para responder e atender ao pedido. Manteremos as mensagens de suporte, sugestões e pedidos de privacidade durante o atendimento e por até 30 dias após o encerramento. Se uma obrigação legal ou uma controvérsia em andamento exigir retenção por mais tempo, conservaremos apenas as informações necessárias pelo prazo aplicável.
 
 Para documentar o atendimento de pedidos formais, poderemos manter um registro separado com o número do caso, as datas de recebimento e encerramento, o tipo de pedido e a providência tomada. Se for necessário incluir algum dado pessoal nesse registro, ele será mantido apenas enquanto for necessário para comprovar o atendimento ou cumprir uma obrigação legal.
 
 ## Estatísticas de uso do aplicativo
 
-A opção **Estatísticas de uso** vem desativada. Você pode ativá-la ou desativá-la em **Ajustes → Privacidade** a qualquer momento. Ao desativá-la, o Gastô descarta os resumos que ainda estão em memória e interrompe as medições.
+A opção **Estatísticas de uso** vem desativada e pode ser alterada a qualquer momento em **Ajustes → Privacidade**. Ao desativá-la, o Gastô interrompe as medições e descarta os resumos ainda em memória.
 
-Quando a opção está ativada, o Gastô calcula a contagem de amostras, a soma, o mínimo e o máximo de cada métrica abaixo. Também conta quantas amostras caem em cada uma de 16 faixas predefinidas. A média é calculada a partir da soma e da contagem.
+Quando ativada, a opção registra resumos de desempenho agrupados da seguinte forma:
 
-- Duração das requisições ao portal fiscal, incluindo as que falham.
-- Duração da análise do HTML recebido do portal.
-- Duração do processamento das buscas por notas fiscais.
-- Duração do processamento das buscas por produtos.
-- Duração do processamento das buscas por categorias e resumos personalizados do orçamento.
-- Tamanho em bytes do HTML recebido nas importações concluídas pelo portal.
-- Duração das tentativas de sincronização de notas pelo iCloud, agrupadas por faixa de quantidade de notas transferidas e por sucesso ou falha.
+- **Importação pelo portal fiscal.** Duração das requisições, inclusive das que falham, duração da análise do HTML e tamanho das respostas de importações concluídas, por UF do emitente, identificada no dispositivo pela chave de acesso.
+- **Busca em notas, produtos e orçamento.** Duração do processamento, por faixa de quantidade de dados e de tamanho do texto pesquisável em bytes.
+- **Sincronização de notas pelo iCloud.** Duração das tentativas, por faixa de quantidade de notas transferidas e por sucesso ou falha.
 
-As métricas de importação pelo portal são agrupadas pela UF do emitente, extraída da chave de acesso da nota no dispositivo. Esses grupos permitem acompanhar o desempenho das importações e sua distribuição por UF.
+Quando o aplicativo passa para segundo plano, o Gastô tenta enviar por HTTPS os resumos em memória e as versões do aplicativo e do iOS a um serviço hospedado na Cloudflare. O Workers Analytics Engine registra o horário de recebimento e guarda os resumos por três meses. O desenvolvedor usa os dados para acompanhar o desempenho do Gastô.
 
-As métricas de busca em notas e produtos são registradas quando o resultado ainda não está em cache, sem contar a espera enquanto você digita, e são agrupadas por faixa de quantidade de notas ou produtos. A busca no orçamento é medida quando você muda o termo de uma busca não vazia e há categorias ou resumos personalizados para consultar. As faixas dessa métrica consideram o número de categorias e resumos personalizados, as atribuições de classes de produtos às categorias e os vínculos de categorias ativas com resumos. As três métricas de busca também agrupam as medições por faixa de tamanho, em bytes, do texto pesquisável normalizado.
+Após o primeiro envio bem-sucedido da sessão, **Relatórios enviados** em Ajustes mostra a data, a hora e o JSON dos envios, mesmo se você desativar as estatísticas. A lista fica em memória até o aplicativo ser encerrado.
 
-Os resumos ficam em memória. Quando o aplicativo passa para segundo plano, o Gastô tenta enviar os resumos, a versão do aplicativo e a versão do iOS por HTTPS a um serviço hospedado na Cloudflare. O Workers Analytics Engine registra o horário de recebimento e armazena os resumos por três meses. O desenvolvedor usa esses dados para acompanhar o desempenho do Gastô.
+Os relatórios não incluem links, chaves de acesso, termos de busca, itens ou valores das notas, localização ou identificadores da conta ou do dispositivo. A Cloudflare recebe o endereço IP da conexão para limitar requisições, sem gravá-lo no conjunto de estatísticas.
 
-A opção **Relatórios enviados** aparece em Ajustes após o primeiro envio bem-sucedido da sessão. Você pode consultar a data, a hora e o JSON de cada envio dessa sessão, mesmo depois de desativar **Estatísticas de uso**. Essa lista fica apenas em memória e é descartada quando o aplicativo é encerrado.
+## Sincronização pelo iCloud
 
-O Gastô não inclui no envio links, chaves de acesso, termos de busca, itens ou valores das notas, localização do dispositivo ou identificadores da conta ou do dispositivo. A Cloudflare recebe o endereço IP da conexão. O serviço usa esse endereço para limitar o volume de requisições e não o grava no conjunto de dados de estatísticas.
+Quando os ajustes do iOS permitem que o Gastô use o iCloud, o aplicativo sincroniza automaticamente o conteúdo das notas fiscais, as alterações na lixeira e as exclusões definitivas. Os registros ficam no banco de dados privado do Gastô no Apple CloudKit, vinculado à sua Conta Apple. Após uma exclusão definitiva, o registro de sincronização conserva a chave de acesso e as datas de alteração para impedir que cópias antigas reapareçam.
 
-## Sincronização opcional pelo iCloud
+Para controlar a sincronização no iPhone, abra **Ajustes**, toque no seu nome e em **iCloud**, depois em **Ver Tudo** ao lado de **Salvo no iCloud** e selecione **Gastô**. Ao desativar o acesso, as notas continuam disponíveis no dispositivo. Ao reativá-lo com a mesma Conta Apple, o Gastô concilia as alterações locais com as do iCloud. [Ajustes do iCloud por app no Suporte da Apple][icloud-apps]
 
-Ao ativar **Sincronizar notas pelo iCloud**, você permite que o Gastô sincronize suas notas fiscais, incluindo seu conteúdo, o estado na lixeira e as exclusões definitivas. Os registros ficam no banco de dados privado do Gastô no Apple CloudKit, vinculado à sua Conta Apple. Após uma exclusão definitiva, o registro de sincronização conserva a chave de acesso e as datas de alteração para impedir que cópias antigas reapareçam.
-
-A opção vem desativada. Você pode desativá-la a qualquer momento nos ajustes em cada dispositivo que utilizar. As notas continuam disponíveis no dispositivo e os registros já enviados ficam no banco de dados privado associado à sua Conta Apple. Ao reativar a opção na mesma conta, o Gastô concilia as alterações locais com as que chegaram ao iCloud.
+Para gerenciar os dados já armazenados, abra **Ajustes → seu nome → iCloud → Armazenamento**. Se o Gastô estiver listado e o iOS oferecer uma opção para apagar seus dados, siga as instruções na tela. A sincronização pode voltar a enviar notas que ainda estejam no dispositivo. Se você não encontrar a opção ou quiser solicitar a exclusão dos dados armazenados no iCloud, use o contato de privacidade desta política. [Gerenciamento do armazenamento do iCloud no Suporte da Apple][icloud-storage]
 
 ## Atualizações desta política
 
@@ -97,3 +79,6 @@ Atualizaremos esta política quando houver mudança na forma como o Gastô trata
 
 [nota-tecnica-nfce]: https://www.nfe.fazenda.gov.br/Portal/exibirArquivo.aspx?conteudo=NvuzQGYd6E8%3D
 [direitos-titulares-anpd]: https://www.gov.br/anpd/pt-br/assuntos/titular-de-dados-1/direito-dos-titulares
+[icloud-apps]: https://support.apple.com/pt-br/118225
+[icloud-storage]: https://support.apple.com/pt-br/108922
+[apagar-apps]: https://support.apple.com/pt-br/101550
