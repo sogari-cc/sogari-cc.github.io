@@ -27,270 +27,6 @@
     "receipt"
   ],
   "$defs": {
-    "Receipt": {
-      "type": "object",
-      "properties": {
-        "source": {
-          "$ref": "#/$defs/ReceiptSource",
-          "description": "The portal URL, access key, and issuance details when available."
-        },
-        "merchant": {
-          "$ref": "#/$defs/ReceiptMerchant",
-          "description": "The issuing merchant's details, if present."
-        },
-        "items": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ReceiptItem"
-          },
-          "description": "The purchased items in receipt order.",
-          "minItems": 1
-        },
-        "totals": {
-          "$ref": "#/$defs/ReceiptTotals",
-          "description": "The totals reported by the receipt, if it has a totals section."
-        },
-        "payments": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ReceiptPayment"
-          },
-          "description": "The payment entries in receipt order. Empty when no entries could be read."
-        },
-        "metadata": {
-          "$ref": "#/$defs/ReceiptMetadata",
-          "description": "The receipt's issuance and authorization details, if present."
-        },
-        "unitAmounts": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/ReceiptUnitAmounts"
-          },
-          "description": "Amounts in price-history units represented by one unit sold, in the same order as items.",
-          "minItems": 1
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "source",
-        "items",
-        "payments"
-      ]
-    },
-    "ReceiptSource": {
-      "type": "object",
-      "properties": {
-        "accessKey": {
-          "type": "string",
-          "description": "The access key identifying the receipt in the tax authority."
-        },
-        "url": {
-          "type": "string",
-          "format": "uri",
-          "description": "The receipt portal URL requested by the importer."
-        },
-        "issuedAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "The issuance instant in the issuer's time zone, when the issuance details can be resolved."
-        },
-        "municipalityCode": {
-          "type": "integer",
-          "description": "The seven-digit IBGE code of the issuer's municipality, when the issuance details can be resolved."
-        }
-      },
-      "required": ["accessKey", "url"],
-      "dependentRequired": { "municipalityCode": ["issuedAt"] },
-      "additionalProperties": false
-    },
-    "ReceiptMerchant": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string",
-          "description": "The merchant's legal name as shown on the receipt."
-        },
-        "cnpj": {
-          "type": "string",
-          "description": "The merchant's Brazilian business tax identifier as shown on the receipt."
-        },
-        "address": {
-          "type": "string",
-          "description": "The merchant's physical address shown on the receipt, if present."
-        }
-      },
-      "additionalProperties": false
-    },
-    "ReceiptItem": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "integer",
-          "description": "The item's zero-based position in receipt.items. It must match the array index."
-        },
-        "name": {
-          "type": "string",
-          "description": "The product description shown on the receipt."
-        },
-        "code": {
-          "type": "string",
-          "description": "The product code shown on the receipt, if present."
-        },
-        "quantity": {
-          "type": "string",
-          "description": "The quantity as text, preserving the receipt's decimal formatting."
-        },
-        "unit": {
-          "type": "string",
-          "description": "The selling symbol as written on the receipt, if present."
-        },
-        "unitPrice": {
-          "type": "number",
-          "description": "The price per unit in BRL, which may include fractions of a cent."
-        },
-        "lineTotal": {
-          "type": "number",
-          "description": "The total amount for this line in BRL as reported on the receipt."
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "name",
-        "lineTotal"
-      ]
-    },
-    "ReceiptTotals": {
-      "type": "object",
-      "properties": {
-        "itemCount": {
-          "type": "integer",
-          "description": "The reported number of line items."
-        },
-        "grossTotal": {
-          "type": "number",
-          "description": "The gross amount reported before any applied discounts."
-        },
-        "totalDiscounts": {
-          "type": "number",
-          "description": "The total discounts applied to the receipt."
-        },
-        "totalDue": {
-          "type": "number",
-          "description": "The final amount reported as payable on the receipt."
-        },
-        "changeDue": {
-          "type": "number",
-          "description": "The change returned to the customer, in BRL, as reported on the receipt."
-        },
-        "totalTaxes": {
-          "type": "number",
-          "description": "The total incident taxes reported on the receipt."
-        }
-      },
-      "additionalProperties": false
-    },
-    "ReceiptPayment": {
-      "type": "object",
-      "properties": {
-        "id": {
-          "type": "integer",
-          "description": "The zero-based position of the payment row on the source document."
-        },
-        "method": {
-          "type": "string",
-          "description": "The payment method label as shown on the receipt."
-        },
-        "amount": {
-          "type": "number",
-          "description": "The amount reported as paid with this payment method, in BRL."
-        }
-      },
-      "additionalProperties": false,
-      "required": [
-        "id",
-        "method"
-      ]
-    },
-    "ReceiptMetadata": {
-      "type": "object",
-      "properties": {
-        "issuingType": {
-          "$ref": "#/$defs/ReceiptMetadata.IssuingType",
-          "description": "The issuance mode, if recognized."
-        },
-        "number": {
-          "type": "string",
-          "description": "The fiscal document number as reported by the portal."
-        },
-        "series": {
-          "type": "string",
-          "description": "The fiscal document series as reported by the portal."
-        },
-        "issuingDateTime": {
-          "type": "string",
-          "description": "The issuance date and time as text in `dd/MM/yyyy HH:mm:ss` format."
-        },
-        "authorizationProtocol": {
-          "type": "string",
-          "description": "The authorization protocol number assigned by the tax authority."
-        },
-        "authorizationDateTime": {
-          "type": "string",
-          "description": "The authorization date and time as text in `dd/MM/yyyy HH:mm:ss` format."
-        },
-        "environment": {
-          "$ref": "#/$defs/ReceiptMetadata.Environment",
-          "description": "The tax authority environment, if recognized."
-        }
-      },
-      "additionalProperties": false
-    },
-    "ReceiptMetadata.IssuingType": {
-      "type": "string",
-      "enum": [
-        "normal",
-        "contingency"
-      ]
-    },
-    "ReceiptMetadata.Environment": {
-      "type": "string",
-      "enum": [
-        "production",
-        "staging"
-      ]
-    },
-    "ReceiptUnitAmounts": {
-      "type": "object",
-      "properties": {
-        "package": { "description": "One package per unit sold when sold by the package.", "const": 1 },
-        "unknown": {
-          "$ref": "#/$defs/ReceiptUnitAmounts.Unknown",
-          "description": "Selling symbol without a recognized dimension."
-        },
-        "count": { "type": "integer", "description": "The number of pieces or other counted items per unit sold.", "minimum": 1 },
-        "countUnit": { "type": "string", "description": "The singular name of the counted item, such as \"folha\"." },
-        "meters": { "type": "number", "description": "The length in meters per unit sold.", "exclusiveMinimum": 0 },
-        "squareMeters": { "type": "number", "description": "The area in square meters per unit sold.", "exclusiveMinimum": 0 },
-        "kilograms": { "type": "number", "description": "The mass in kilograms per unit sold.", "exclusiveMinimum": 0 },
-        "liters": { "type": "number", "description": "The volume in liters per unit sold.", "exclusiveMinimum": 0 }
-      },
-      "oneOf": [
-        { "required": ["package"], "not": { "required": ["unknown"] } },
-        { "required": ["unknown"], "maxProperties": 1 },
-        {
-          "maxProperties": 1,
-          "oneOf": [
-            { "required": ["meters"] },
-            { "required": ["squareMeters"] },
-            { "required": ["kilograms"] },
-            { "required": ["liters"] }
-          ]
-        }
-      ],
-      "dependentRequired": { "countUnit": ["count"] },
-      "additionalProperties": false
-    },
     "ReceiptExportAuthentication": {
       "type": "object",
       "properties": {
@@ -315,6 +51,299 @@
         "keyID",
         "tag"
       ]
+    },
+    "Receipt": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/ReceiptSource",
+          "description": "The portal URL, access key, and issuance details when available."
+        },
+        "merchant": {
+          "$ref": "#/$defs/ReceiptMerchant",
+          "description": "The issuing merchant's details, if present."
+        },
+        "items": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ReceiptItem"},
+          "description": "The purchased items in receipt order.",
+          "minItems": 1
+        },
+        "totals": {
+          "$ref": "#/$defs/ReceiptTotals",
+          "description": "The totals reported by the receipt, if it has a totals section."
+        },
+        "payments": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ReceiptPayment"},
+          "description": "The payment entries in receipt order. Empty when no entries could be read."
+        },
+        "metadata": {
+          "$ref": "#/$defs/ReceiptMetadata",
+          "description": "The receipt's issuance and authorization details, if present."
+        },
+        "unitAmounts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/ReceiptUnitAmounts"},
+          "description": "Amounts in price-history units represented by one unit sold, in the same order as items.",
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "items",
+        "payments"
+      ]
+    },
+    "ReceiptSource": {
+      "type": "object",
+      "properties": {
+        "accessKey": {
+          "type": "string",
+          "description": "The NFC-e access key stored in the XML attribute `infNFe/@Id` after the `NFe` prefix."
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "description": "The receipt portal URL requested by the importer."
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The resolved issuance instant corresponding to `ide/dhEmi`."
+        },
+        "municipalityCode": {
+          "type": "integer",
+          "description": "The issuer's seven-digit IBGE municipality code, corresponding to `emit/enderEmit/cMun`. The importer resolves it from the address shown on the receipt."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "accessKey",
+        "url"
+      ],
+      "dependentRequired": {"municipalityCode": ["issuedAt"]}
+    },
+    "ReceiptMerchant": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The merchant's legal name as shown on the receipt, corresponding to `emit/xNome`."
+        },
+        "cnpj": {
+          "type": "string",
+          "description": "The merchant's Brazilian business tax identifier as shown on the receipt, corresponding to `emit/CNPJ`."
+        },
+        "address": {
+          "type": "string",
+          "description": "The merchant's address as displayed on the receipt, corresponding to the `emit/enderEmit` group."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReceiptItem": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The item's zero-based position in `receipt.items`. It must match the array index. The XML identifies line items with the `det/@nItem` attribute."
+        },
+        "name": {
+          "type": "string",
+          "description": "The product description shown on the receipt, corresponding to `prod/xProd`."
+        },
+        "code": {
+          "type": "string",
+          "description": "The product code shown on the receipt, corresponding to `prod/cProd`. When present, it is nonempty and trimmed."
+        },
+        "quantity": {
+          "type": "string",
+          "description": "The commercial quantity (`prod/qCom`) as text, preserving the receipt's decimal formatting."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The commercial unit (`prod/uCom`) as written on the receipt."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "The commercial unit price in BRL (`prod/vUnCom`), which may include fractions of a cent."
+        },
+        "lineTotal": {
+          "type": "number",
+          "description": "The gross line amount in BRL, corresponding to `prod/vProd`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "lineTotal"
+      ]
+    },
+    "ReceiptTotals": {
+      "type": "object",
+      "properties": {
+        "itemCount": {
+          "type": "integer",
+          "description": "The line-item count displayed by the portal. The XML represents the items as `det` elements."
+        },
+        "grossTotal": {
+          "type": "number",
+          "description": "The displayed gross sum of the line amounts, corresponding to `total/ICMSTot/vProd`."
+        },
+        "totalDiscounts": {
+          "type": "number",
+          "description": "The total discounts applied to the receipt, corresponding to `total/ICMSTot/vDesc`."
+        },
+        "totalDue": {
+          "type": "number",
+          "description": "The final amount reported as payable on the receipt, corresponding to `total/ICMSTot/vNF`."
+        },
+        "changeDue": {
+          "type": "number",
+          "description": "The change returned to the customer in BRL, corresponding to `pag/vTroco`."
+        },
+        "totalTaxes": {
+          "type": "number",
+          "description": "The approximate total taxes reported on the receipt, corresponding to `total/ICMSTot/vTotTrib`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReceiptPayment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "The zero-based position of the payment row on the source document."
+        },
+        "method": {
+          "type": "string",
+          "description": "The displayed payment method label, corresponding to the code in `detPag/tPag`."
+        },
+        "amount": {
+          "type": "number",
+          "description": "The amount paid with this method in BRL, corresponding to `detPag/vPag`."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "method"
+      ]
+    },
+    "ReceiptMetadata": {
+      "type": "object",
+      "properties": {
+        "issuingType": {
+          "$ref": "#/$defs/ReceiptMetadata.IssuingType",
+          "description": "The issuance mode reported by the portal, corresponding to `ide/tpEmis`."
+        },
+        "number": {
+          "type": "string",
+          "description": "The fiscal document number reported by the portal, corresponding to `ide/nNF`."
+        },
+        "series": {
+          "type": "string",
+          "description": "The fiscal document series reported by the portal, corresponding to `ide/serie`."
+        },
+        "issuingDateTime": {
+          "type": "string",
+          "description": "The portal's rendering of `ide/dhEmi` in `dd/MM/yyyy HH:mm:ss` format."
+        },
+        "authorizationProtocol": {
+          "type": "string",
+          "description": "The authorization protocol number assigned by the tax authority, corresponding to `infProt/nProt`."
+        },
+        "authorizationDateTime": {
+          "type": "string",
+          "description": "The portal's rendering of `infProt/dhRecbto` in `dd/MM/yyyy HH:mm:ss` format."
+        },
+        "environment": {
+          "$ref": "#/$defs/ReceiptMetadata.Environment",
+          "description": "The tax authority environment reported by the portal, corresponding to `ide/tpAmb`."
+        }
+      },
+      "additionalProperties": false
+    },
+    "ReceiptMetadata.IssuingType": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "contingency"
+      ]
+    },
+    "ReceiptMetadata.Environment": {
+      "type": "string",
+      "enum": [
+        "production",
+        "staging"
+      ]
+    },
+    "ReceiptUnitAmounts": {
+      "type": "object",
+      "properties": {
+        "package": {
+          "description": "One package per unit sold when sold by the package.",
+          "const": 1
+        },
+        "unknown": {
+          "$ref": "#/$defs/ReceiptUnitAmounts.Unknown",
+          "description": "Selling symbol without a recognized dimension."
+        },
+        "count": {
+          "type": "integer",
+          "description": "The number of pieces or other counted items per unit sold.",
+          "minimum": 1
+        },
+        "countUnit": {
+          "type": "string",
+          "description": "The singular name of the counted item, such as \"folha\"."
+        },
+        "meters": {
+          "type": "number",
+          "description": "The length in meters per unit sold.",
+          "exclusiveMinimum": 0
+        },
+        "squareMeters": {
+          "type": "number",
+          "description": "The area in square meters per unit sold.",
+          "exclusiveMinimum": 0
+        },
+        "kilograms": {
+          "type": "number",
+          "description": "The mass in kilograms per unit sold.",
+          "exclusiveMinimum": 0
+        },
+        "liters": {
+          "type": "number",
+          "description": "The volume in liters per unit sold.",
+          "exclusiveMinimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": ["package"],
+          "not": {"required": ["unknown"]}
+        },
+        {
+          "required": ["unknown"],
+          "maxProperties": 1
+        },
+        {
+          "maxProperties": 1,
+          "oneOf": [
+            {"required": ["meters"]},
+            {"required": ["squareMeters"]},
+            {"required": ["kilograms"]},
+            {"required": ["liters"]}
+          ]
+        }
+      ],
+      "dependentRequired": {"countUnit": ["count"]}
     },
     "ReceiptUnitAmounts.Unknown": {
       "type": "object",
