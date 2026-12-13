@@ -41,9 +41,15 @@ Se ocorrer um erro durante uma importação em lote, você pode escolher **Busca
 
 ### Atalhos e Siri
 
-**Escanear nota fiscal** abre o scanner do Gastô. Ao executar **Importar nota fiscal** em Atalhos, você pode fornecer um link de consulta, uma chave de acesso ou uma imagem. O Gastô usa o mesmo processo de importação descrito acima e pode devolver ao Atalhos o status, a chave de acesso (quando identificada) e o motivo da falha.
+**Escanear nota fiscal** abre o scanner do Gastô. Ao executar **Importar nota fiscal** em Atalhos, você pode fornecer um link de consulta, uma chave de acesso ou uma imagem. O Gastô usa o mesmo processo de importação descrito acima e devolve uma referência à nota importada ou já salva, identificada pela chave de acesso, com o nome do estabelecimento e a data de emissão quando disponíveis. A ação apresenta uma mensagem sobre o resultado; em caso de falha ou de nota na lixeira, não devolve uma referência à nota.
 
-**Exportar nota fiscal** usa a chave de acesso para ler uma nota já salva no dispositivo e devolver um arquivo JSON assinado ao Atalhos, sem consultar o portal fiscal. As ações que você adicionar ao atalho podem usar os dados devolvidos, salvar o arquivo ou compartilhá-lo com serviços ou destinatários que você escolher.
+**Buscar notas fiscais** consulta as notas ativas salvas no dispositivo por texto, chave de acesso ou datas de emissão e devolve uma lista limitada de referências às notas. **Exportar nota fiscal** recebe uma nota selecionada ou devolvida por outra ação e usa seu identificador para ler os dados locais e devolver um arquivo JSON assinado ao Atalhos. Buscar e exportar notas não consultam o portal fiscal. As ações que você adicionar ao atalho podem usar os dados devolvidos, salvar o arquivo ou compartilhá-lo com serviços ou destinatários que você escolher.
+
+**Buscar cartões do orçamento** devolve uma lista limitada de referências às categorias e aos resumos salvos no dispositivo, com filtro opcional por nome, sem consultar o portal fiscal nem enviar os dados a servidores do desenvolvedor.
+
+**Exportar relatório de gastos** lê os dados locais das notas fiscais, das classes de produtos e dos cartões do orçamento para gerar um arquivo CSV do cartão selecionado. O arquivo inclui a tendência de gastos de seis períodos e as distribuições por estabelecimento e classe de produtos do período atual. A ação devolve o arquivo ao Atalhos, sem consultar o portal fiscal nem enviá-lo a um servidor. As ações seguintes do atalho podem salvar ou compartilhar o relatório com serviços ou destinatários que você escolher.
+
+**Buscar classes de produtos** consulta as classes salvas no dispositivo e devolve uma lista limitada de referências às classes, com filtro opcional por nome. **Consultar resumo de preços da classe** usa as notas e as atribuições de classe locais para devolver estatísticas de preços por unidade e período, incluindo a quantidade de registros e, quando disponíveis, a data, o produto e o estabelecimento do último preço registrado. Essas ações não consultam o portal fiscal nem enviam os dados a servidores do desenvolvedor. Outras ações do atalho podem usar ou compartilhar os resultados com destinos que você escolher.
 
 ## Biblioteca e estatísticas
 
@@ -71,13 +77,14 @@ Para gerenciar os dados já sincronizados, abra **Ajustes → [seu nome] → iCl
 
 A opção **Estatísticas de uso** vem desativada e pode ser alterada a qualquer momento em **Ajustes → Privacidade**. Ao desativá-la, o Gastô interrompe as medições e descarta os resumos ainda não enviados.
 
-Quando ativada, a opção registra resumos de desempenho agrupados da seguinte forma:
+Quando ativada, a opção registra resumos de desempenho e contagens de operações agrupados da seguinte forma:
 
 - **Importação pelo portal fiscal.** Duração das requisições, inclusive das que falham, duração do processamento do HTML e tamanho das respostas de importações concluídas, por UF do emitente, identificada no dispositivo pela chave de acesso.
 - **Busca em notas, produtos e orçamento.** Duração do processamento, por faixa de quantidade de dados e de tamanho do texto pesquisável em bytes.
-- **Sincronização de notas pelo iCloud.** Duração das tentativas, por faixa de quantidade de notas transferidas e por sucesso ou falha.
+- **Sincronização pelo iCloud.** Duração total das tentativas, incluindo verificação da conta e preparação, por sucesso ou falha. Também mede separadamente a sincronização de notas, classes e atribuições de produtos, e cartões do orçamento, por faixa de quantidade de registros transferidos e por sucesso ou falha. Registros transferidos antes de uma falha são contados; tentativas canceladas são excluídas. Os relatórios não incluem conteúdo nem identificadores dos registros.
+- **Planos e compras.** Duração do carregamento das opções de cobrança, por opções carregadas, nenhuma opção disponível ou falha; duração da restauração, por assinatura restaurada, nenhuma assinatura ativa encontrada ou falha; e quantidade de tentativas de compra, por compra verificada, cancelamento, aprovação pendente ou falha. A duração da restauração inclui eventual autenticação. As tentativas de compra não incluem medição do tempo de interação com a Apple.
 
-Quando o aplicativo passa para segundo plano, o Gastô tenta enviar por HTTPS os resumos que estão em memória e as versões do aplicativo e do iOS a um serviço do desenvolvedor hospedado na Cloudflare. Esse serviço registra o horário de recebimento e guarda os resumos por três meses. O desenvolvedor usa os dados para acompanhar o desempenho do Gastô.
+Quando o aplicativo passa para segundo plano, o Gastô tenta enviar por HTTPS os resumos que estão em memória e as versões do aplicativo e do iOS a um serviço do desenvolvedor hospedado na Cloudflare. Esse serviço registra o horário de recebimento e guarda os resumos por três meses. O desenvolvedor usa os dados para acompanhar o desempenho e diagnosticar falhas nas operações do Gastô.
 
 Após o primeiro envio bem-sucedido da sessão, **Relatórios enviados** em Ajustes mostra a data, a hora e os dados dos envios em formato JSON. Esta tela fica disponível mesmo se você desativar as estatísticas. A lista fica em memória até o aplicativo ser encerrado.
 
@@ -89,7 +96,7 @@ As compras, as cobranças e o gerenciamento das assinaturas do Gastô são proce
 
 O aplicativo usa o StoreKit para obter e verificar informações de compras e assinaturas fornecidas pela Apple, como identificadores de produtos e transações, datas de compra, vencimento e revogação, situação e opção de renovação e elegibilidade para avaliação gratuita. O Gastô usa essas informações no dispositivo para determinar o acesso aos recursos dos planos, restaurar compras e apresentar os detalhes da assinatura.
 
-O Gastô não envia essas informações a servidores do desenvolvedor nem as inclui nos relatórios de uso do aplicativo. Os dados das notas fiscais não são enviados à Apple como parte da verificação das assinaturas.
+O Gastô não envia identificadores de produtos ou transações, datas de compra, vencimento ou revogação, opção de cobrança ou renovação, nem elegibilidade para avaliação gratuita a servidores do desenvolvedor. Se você ativar **Estatísticas de uso**, os relatórios incluem apenas as durações e contagens agrupadas por resultado descritas acima, sem histórico individual de compras. Os dados das notas fiscais não são enviados à Apple como parte da verificação das assinaturas.
 
 A Apple também pode disponibilizar ao desenvolvedor relatórios de vendas, reembolsos e assinaturas, incluindo um identificador de assinante e o país ou região, para acompanhamento das assinaturas. O tratamento de dados pela Apple, inclusive de informações de conta e pagamento, é descrito em [App Store e Privacidade][app-store-privacy].
 

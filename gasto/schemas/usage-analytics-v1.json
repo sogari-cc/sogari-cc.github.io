@@ -1,0 +1,714 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://sogari.cc/gasto/schemas/usage-analytics-v1.json",
+  "title": "Gastô analytics payload",
+  "description": "Aggregated usage measurements sent by Gastô when analytics is enabled.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "appVersion",
+    "iosVersion",
+    "entries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "description": "Payload format version accepted by the usage ingestion endpoint.",
+      "const": 1
+    },
+    "appVersion": {
+      "description": "App release version, or unknown if the app cannot read it.",
+      "type": "string",
+      "pattern": "^(?:[0-9]{1,8}(?:\\.[0-9]{1,8}){0,2}|unknown)(?![\\s\\S])"
+    },
+    "iosVersion": {
+      "description": "iOS version as major.minor text, such as 27.2.",
+      "type": "string",
+      "pattern": "^[1-9][0-9]{0,2}\\.(?:0|[1-9][0-9]{0,2})(?![\\s\\S])"
+    },
+    "entries": {
+      "description": "Nonempty batch of summary and counter entries. Each metric uses one version per batch, and each name, version, and tag-value combination appears at most once.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "description": "One aggregate metric entry collected while analytics consent is enabled.",
+        "$ref": "#/definitions/entry"
+      }
+    }
+  },
+  "definitions": {
+    "entry": {
+      "description": "One metric aggregate identified by its name, descriptor version, aggregation kind, and tag values.",
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "kind",
+        "count"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Metric identifier registered in metric-descriptors.json, such as receipt_sync_ms or plan_purchase_count.",
+          "type": "string"
+        },
+        "version": {
+          "description": "Version of the named metric descriptor, defining its aggregation kind, unit, histogram bounds, and allowed tags. This is independent of schemaVersion.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "tags": {
+          "description": "Fixed grouping values required by the metric descriptor. Keys and values must exactly match that descriptor; null represents an unbounded bucket where allowed.",
+          "type": "object"
+        },
+        "summary": {
+          "description": "Sum, minimum, and maximum of the measured observations. Required for summary metrics and forbidden for counters.",
+          "$ref": "#/definitions/summary"
+        },
+        "histogram": {
+          "description": "Observation counts in 16 disjoint buckets. The first 15 buckets include their descriptor-defined upper bound and exclude the preceding bound, with zero included in the first bucket. The last bucket counts observations above the highest bound. Bucket counts must sum to the entry count. Required for summary metrics and forbidden for counters.",
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "items": {
+            "description": "Number of observations in this bucket; zero means the bucket contains no observations.",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "kind": {
+          "description": "Aggregation kind selected by the metric descriptor. A summary requires summary statistics and a histogram; a counter contains only the shared count and identification fields.",
+          "enum": [
+            "summary",
+            "counter"
+          ]
+        },
+        "count": {
+          "description": "Number of observations or events in this entry.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "url_request_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "issuer_uf"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "issuer_uf": {
+                  "enum": [
+                    "AC",
+                    "AL",
+                    "AM",
+                    "AP",
+                    "BA",
+                    "CE",
+                    "DF",
+                    "ES",
+                    "GO",
+                    "MA",
+                    "MG",
+                    "MS",
+                    "MT",
+                    "PA",
+                    "PB",
+                    "PE",
+                    "PI",
+                    "PR",
+                    "RJ",
+                    "RN",
+                    "RO",
+                    "RR",
+                    "RS",
+                    "SC",
+                    "SE",
+                    "SP",
+                    "TO"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "html_parsing_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "issuer_uf"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "issuer_uf": {
+                  "enum": [
+                    "AC",
+                    "AL",
+                    "AM",
+                    "AP",
+                    "BA",
+                    "CE",
+                    "DF",
+                    "ES",
+                    "GO",
+                    "MA",
+                    "MG",
+                    "MS",
+                    "MT",
+                    "PA",
+                    "PB",
+                    "PE",
+                    "PI",
+                    "PR",
+                    "RJ",
+                    "RN",
+                    "RO",
+                    "RR",
+                    "RS",
+                    "SC",
+                    "SE",
+                    "SP",
+                    "TO"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "receipt_search_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "receipt_count_max",
+                "searchable_bytes_max"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "receipt_count_max": {
+                  "enum": [
+                    50,
+                    250,
+                    1250,
+                    6250,
+                    null
+                  ]
+                },
+                "searchable_bytes_max": {
+                  "enum": [
+                    65536,
+                    524288,
+                    4194304,
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "product_search_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "product_count_max",
+                "searchable_bytes_max"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "product_count_max": {
+                  "enum": [
+                    50,
+                    250,
+                    1250,
+                    6250,
+                    null
+                  ]
+                },
+                "searchable_bytes_max": {
+                  "enum": [
+                    8192,
+                    65536,
+                    524288,
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "budget_search_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "searchable_name_count_max",
+                "searchable_bytes_max"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "searchable_name_count_max": {
+                  "enum": [
+                    50,
+                    250,
+                    1250,
+                    6250,
+                    null
+                  ]
+                },
+                "searchable_bytes_max": {
+                  "enum": [
+                    1024,
+                    8192,
+                    65536,
+                    null
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "receipt_html_bytes"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "issuer_uf"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "issuer_uf": {
+                  "enum": [
+                    "AC",
+                    "AL",
+                    "AM",
+                    "AP",
+                    "BA",
+                    "CE",
+                    "DF",
+                    "ES",
+                    "GO",
+                    "MA",
+                    "MG",
+                    "MS",
+                    "MT",
+                    "PA",
+                    "PB",
+                    "PE",
+                    "PI",
+                    "PR",
+                    "RJ",
+                    "RN",
+                    "RO",
+                    "RR",
+                    "RS",
+                    "SC",
+                    "SE",
+                    "SP",
+                    "TO"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "receipt_sync_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "transfer_count_max",
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "transfer_count_max": {
+                  "enum": [
+                    0,
+                    1,
+                    10,
+                    50,
+                    200,
+                    null
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "plan_products_load_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "loaded",
+                    "empty",
+                    "failed"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "plan_restore_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "restored",
+                    "none_found",
+                    "failed"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "summary"
+                ]
+              },
+              {
+                "required": [
+                  "histogram"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "name": {
+              "const": "plan_purchase_count"
+            },
+            "kind": {
+              "const": "counter"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "verified",
+                    "cancelled",
+                    "pending",
+                    "failed"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "product_sync_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "transfer_count_max",
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "transfer_count_max": {
+                  "enum": [
+                    0,
+                    1,
+                    10,
+                    50,
+                    200,
+                    null
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "budget_sync_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "transfer_count_max",
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "transfer_count_max": {
+                  "enum": [
+                    0,
+                    1,
+                    10,
+                    50,
+                    200,
+                    null
+                  ]
+                },
+                "outcome": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "tags",
+            "summary",
+            "histogram"
+          ],
+          "properties": {
+            "name": {
+              "const": "library_sync_ms"
+            },
+            "kind": {
+              "const": "summary"
+            },
+            "version": {
+              "const": 1
+            },
+            "tags": {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "summary": {
+      "description": "Nonnegative measurement statistics in the descriptor-defined unit. The sum must be consistent with the entry count and the minimum and maximum values; minimum cannot exceed maximum.",
+      "type": "object",
+      "required": [
+        "sum",
+        "minimum",
+        "maximum"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sum": {
+          "description": "Sum of all measured values in the metric's unit.",
+          "type": "number",
+          "minimum": 0
+        },
+        "minimum": {
+          "description": "Smallest measured value.",
+          "type": "number",
+          "minimum": 0
+        },
+        "maximum": {
+          "description": "Largest measured value.",
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
