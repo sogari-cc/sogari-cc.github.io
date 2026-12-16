@@ -6,7 +6,6 @@
   "type": "object",
   "required": [
     "schemaVersion",
-    "appVersion",
     "iosVersion",
     "entries"
   ],
@@ -17,7 +16,7 @@
       "const": 1
     },
     "appVersion": {
-      "description": "App release version, or unknown if the app cannot read it.",
+      "description": "App release version when available; omitted when unavailable. Legacy reports may contain unknown.",
       "type": "string",
       "pattern": "^(?:[0-9]{1,8}(?:\\.[0-9]{1,8}){0,2}|unknown)(?![\\s\\S])"
     },
@@ -25,6 +24,28 @@
       "description": "iOS version as major.minor text, such as 27.2.",
       "type": "string",
       "pattern": "^[1-9][0-9]{0,2}\\.(?:0|[1-9][0-9]{0,2})(?![\\s\\S])"
+    },
+    "deviceModel": {
+      "description": "Hardware model identifier, not an identifier of an individual device. Omitted when unavailable.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "appBuild": {
+      "description": "App build number (CFBundleVersion). Omitted when unavailable.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "distributionChannel": {
+      "description": "Installation source reported by MarketplaceKit. Omitted when unavailable or unrecognized.",
+      "enum": [
+        "app_store",
+        "testflight",
+        "marketplace",
+        "web",
+        "other"
+      ]
     },
     "entries": {
       "description": "Nonempty batch of summary and counter entries. Each metric uses one version per batch, and each name, version, and tag-value combination appears at most once.",
