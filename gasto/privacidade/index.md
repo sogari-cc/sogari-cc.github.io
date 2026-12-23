@@ -21,7 +21,7 @@ Ao importar um arquivo CSV do Portal Pessoa Física da Receita Estadual do RS, o
 
 No dispositivo, o Gastô extrai os dados do estabelecimento, dos itens, dos totais, dos pagamentos e os metadados fiscais. Para comparar preços, o Gastô pode inferir quantidades das embalagens e converter medidas.
 
-O Gastô usa o fuso horário do emitente, quando identificável, para interpretar a data e hora de emissão. Guarda o instante de emissão e o código IBGE do município quando consegue determiná-los. A página consultada e os dados extraídos não são enviados a servidores do desenvolvedor.
+O Gastô também guarda a data e hora de emissão e o código IBGE do município do emitente quando consegue determiná-los. A página consultada e os dados extraídos não são enviados a servidores do desenvolvedor.
 
 O Gastô não solicita nem extrai separadamente identificadores do comprador. O link de consulta pode conter CPF ou outro identificador do destinatário, especialmente em notas emitidas em contingência. O Gastô usa esses parâmetros na consulta. [Nota Técnica 2025.001 da NFC-e (PDF)][nota-tecnica-nfce]
 
@@ -29,9 +29,9 @@ O Gastô não solicita nem extrai separadamente identificadores do comprador. O 
 
 O Gastô exporta notas fiscais em arquivos JSON e os assina com uma chave secreta guardada no sistema de chaves do dispositivo. Se você ativar o Chaves do iCloud, a chave pode ser sincronizada entre dispositivos da mesma Conta Apple, sem enviar os dados da nota.
 
-O JSON preserva o link de consulta, que pode incluir CPF ou outro identificador do destinatário. Quem receber o arquivo poderá consultar a nota pelo link. Quando disponíveis, o arquivo também inclui o código IBGE do município, a data e hora de emissão e as quantidades usadas para comparar preços.
+O JSON preserva o link de consulta, que pode incluir CPF ou outro identificador do destinatário. Quem receber o arquivo poderá consultar a nota pelo link. Quando disponíveis, o arquivo também inclui o código IBGE do município, a data e hora de emissão, as quantidades usadas para comparar preços e suas correções manuais.
 
-O Gastô também pode gerar no dispositivo um QR Code com o link de consulta da nota, incluindo os parâmetros que possam identificar o destinatário. Você pode compartilhar o QR Code como uma imagem PNG. Quem receber a imagem poderá consultar a nota pelo código.
+O Gastô também pode gerar no dispositivo uma imagem com o QR Code do link de consulta da nota, incluindo os parâmetros que possam identificar o destinatário. Quem receber a imagem compartilhada poderá consultar a nota pelo código.
 
 Você pode salvar e gerenciar as cópias exportadas no dispositivo ou no iCloud Drive. Se escolher outro destino ou compartilhar os arquivos, as cópias ficam sujeitas às regras do serviço ou do destinatário.
 
@@ -41,27 +41,29 @@ Se ocorrer um erro durante uma importação em lote, você pode escolher **Busca
 
 ### Atalhos e Siri
 
-**Escanear nota fiscal** abre o scanner do Gastô. Ao executar **Importar nota fiscal** em Atalhos, você pode fornecer um link de consulta, uma chave de acesso ou uma imagem. O Gastô usa o mesmo processo de importação descrito acima e devolve uma referência à nota importada ou já salva, identificada pela chave de acesso, com o nome do estabelecimento e a data de emissão quando disponíveis. A ação apresenta uma mensagem sobre o resultado; em caso de falha ou de nota na lixeira, não devolve uma referência à nota.
+**Escanear nota fiscal** abre o scanner do Gastô. **Importar nota fiscal** recebe um link de consulta, uma chave de acesso ou uma imagem, usa o processo de importação descrito acima e devolve ao Atalhos uma referência à nota, identificada pela chave de acesso, com o nome do estabelecimento e a data de emissão quando disponíveis.
 
-**Buscar notas fiscais** consulta as notas ativas salvas no dispositivo por texto, chave de acesso ou datas de emissão e devolve uma lista limitada de referências às notas. **Exportar nota fiscal** recebe uma nota selecionada ou devolvida por outra ação e usa seu identificador para ler os dados locais e devolver um arquivo JSON assinado ao Atalhos. Buscar e exportar notas não consultam o portal fiscal. As ações que você adicionar ao atalho podem usar os dados devolvidos, salvar o arquivo ou compartilhá-lo com serviços ou destinatários que você escolher.
+**Buscar notas fiscais** consulta as notas ativas salvas no dispositivo por texto, chave de acesso ou datas de emissão e devolve referências às notas. **Exportar nota fiscal** devolve um arquivo JSON assinado com os dados da nota selecionada. Buscar e exportar notas não consultam o portal fiscal.
 
-**Buscar cartões do orçamento** devolve uma lista limitada de referências às categorias e aos resumos salvos no dispositivo, com filtro opcional por nome, sem consultar o portal fiscal nem enviar os dados a servidores do desenvolvedor.
+**Buscar cartões do orçamento** e **Buscar classes de produtos** consultam os dados locais e devolvem referências às categorias, aos resumos do orçamento e às classes de produtos.
 
-**Exportar relatório de gastos** lê os dados locais das notas fiscais, das classes de produtos e dos cartões do orçamento para gerar um arquivo CSV do cartão selecionado. O arquivo inclui a tendência de gastos de seis períodos e as distribuições por estabelecimento e classe de produtos do período atual. A ação devolve o arquivo ao Atalhos, sem consultar o portal fiscal nem enviá-lo a um servidor. As ações seguintes do atalho podem salvar ou compartilhar o relatório com serviços ou destinatários que você escolher.
+**Exportar relatório de gastos** usa as notas fiscais, as classes de produtos e os cartões do orçamento salvos no dispositivo para devolver um arquivo CSV com tendências de gastos e distribuições por estabelecimento e classe de produtos.
 
-**Buscar classes de produtos** consulta as classes salvas no dispositivo e devolve uma lista limitada de referências às classes, com filtro opcional por nome. **Consultar resumo de preços da classe** usa as notas e as atribuições de classe locais para devolver estatísticas de preços por unidade e período, incluindo a quantidade de registros e, quando disponíveis, a data, o produto e o estabelecimento do último preço registrado. Essas ações não consultam o portal fiscal nem enviam os dados a servidores do desenvolvedor. Outras ações do atalho podem usar ou compartilhar os resultados com destinos que você escolher.
+**Consultar resumo de preços da classe** usa as notas e as atribuições de classe locais para devolver estatísticas de preços por unidade e período, a quantidade de registros e, quando disponíveis, a data, o produto e o estabelecimento do último preço registrado. As ações de orçamento e classes de produtos não consultam o portal fiscal nem enviam os dados a servidores do desenvolvedor.
+
+As ações que você adicionar aos atalhos podem usar os resultados, salvar os arquivos ou compartilhá-los com serviços ou destinatários que você escolher.
 
 ## Biblioteca e estatísticas
 
 ### Armazenamento no dispositivo
 
-O Gastô guarda as notas fiscais, as classes de produtos e suas atribuições, os cartões do orçamento e seus vínculos, as preferências do aplicativo e o estado das dicas de uso na área privada do aplicativo no dispositivo, sem enviá-los a servidores do desenvolvedor.
+O Gastô guarda as notas fiscais, as quantidades inferidas para comparação de preços (e suas eventuais correções manuais), as classes de produtos e suas atribuições, os cartões do orçamento e seus vínculos, as preferências do aplicativo e o estado das dicas de uso na área privada do aplicativo no dispositivo, sem enviá-los a servidores do desenvolvedor.
 
-As regras de classificação de produtos, as sugestões dispensadas e as preferências de exibição do orçamento, como cartões ocultos, fixados e sua ordem, são mantidas separadamente em cada dispositivo. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva.
+As regras de classificação de produtos, as sugestões dispensadas e as preferências de exibição do orçamento são mantidas separadamente em cada dispositivo. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva.
 
 Os dados locais do Gastô podem ser incluídos nos backups do sistema conforme os ajustes do dispositivo.
 
-Para apagar os dados guardados na área privada do Gastô no iPhone, mantenha o ícone do Gastô pressionado na Tela de Início, toque em **Remover App**, depois em **Apagar App** e confirme. Os dados já sincronizados com o iCloud e os backups são gerenciados separadamente. [Como apagar apps no Suporte da Apple][apagar-apps]
+Para apagar os dados guardados na área privada do Gastô, apague o aplicativo do iPhone. Os dados já sincronizados com o iCloud e os backups são gerenciados separadamente. [Como apagar apps no Suporte da Apple][apagar-apps]
 
 ### Sincronização pelo iCloud
 
@@ -75,15 +77,15 @@ Para gerenciar os dados já sincronizados, abra **Ajustes → [seu nome] → iCl
 
 ### Relatórios de uso do aplicativo
 
-A opção **Estatísticas de uso** vem desativada. Quando ainda não há uma escolha salva, o Gastô apresenta um alerta ao abrir para que você escolha **Compartilhar** ou **Não compartilhar**. Se um alerta de erro de armazenamento for apresentado, a solicitação de consentimento fica adiada para uma próxima abertura do aplicativo, sem salvar uma decisão. Ambas as respostas são salvas no dispositivo para que o alerta não seja apresentado novamente. As escolhas já salvas são preservadas. Você pode alterar a opção a qualquer momento em **Ajustes → Privacidade**. Ao desativá-la, o Gastô interrompe as medições e descarta os resumos ainda não enviados.
+A opção **Estatísticas de uso** vem desativada. O Gastô pede sua escolha antes de ativá-la e a guarda no dispositivo. Você pode alterá-la a qualquer momento em **Ajustes → Privacidade**. Ao desativá-la, o Gastô interrompe as medições e descarta os resumos ainda não enviados.
 
 Quando ativada, a opção registra resumos de desempenho e contagens de operações agrupados da seguinte forma:
 
-- **Importação pelo portal fiscal.** Duração das requisições, inclusive das que falham, duração do processamento do HTML e tamanho das respostas de importações concluídas, por UF do emitente, identificada no dispositivo pela chave de acesso.
+- **Importação pelo portal fiscal.** Duração das requisições, inclusive das que falham, duração do processamento das páginas e tamanho das respostas de importações concluídas, por UF do emitente, identificada no dispositivo.
 - **Busca em notas, produtos e orçamento.** Duração do processamento, por faixa de quantidade de dados e de tamanho do texto pesquisável em bytes.
-- **Sincronização pelo iCloud.** Duração total das tentativas, incluindo verificação da conta e preparação, por sucesso ou falha. Também mede separadamente a sincronização de notas, classes e atribuições de produtos, e cartões do orçamento, por faixa de quantidade de registros transferidos e por sucesso ou falha. Também mede, por escopo, direção de envio ou recebimento e sucesso ou falha, a soma do tamanho em bytes dos dados serializados enviados com confirmação ou recebidos e processados com sucesso. Esses tamanhos não representam o tráfego de rede e não incluem metadados ou custos de transporte do CloudKit. Transferências repetidas somam bytes novamente; direções sem dados são registradas com zero. Registros e bytes transferidos antes de uma falha são contados; tentativas canceladas são excluídas. Os relatórios não incluem conteúdo nem identificadores dos registros.
-- **Planos e compras.** Duração do carregamento das opções de cobrança, por opções carregadas, nenhuma opção disponível ou falha; duração da restauração, por assinatura restaurada, nenhuma assinatura ativa encontrada ou falha; e quantidade de tentativas de compra, por compra verificada, cancelamento, aprovação pendente ou falha. A duração da restauração inclui eventual autenticação. As tentativas de compra não incluem medição do tempo de interação com a Apple.
-- **Dicas de uso.** Quantidade de novas invalidações das dicas exibidas durante a sessão atual, agrupada por identificador fixo da dica e por motivo: fechamento, ação realizada ou limite de exibições ou de tempo atingido. O estado já salvo ao iniciar o aplicativo não é contado novamente. Quando uma dica oferece avaliação, os relatórios também contam os votos positivos ou negativos, sem texto livre. Os controles de avaliação só aparecem com **Estatísticas de uso** ativada. A seleção das dicas que oferecem avaliação é aleatória, independe da opção **Estatísticas de uso** e fica apenas em memória durante a sessão. A seleção não registra nem envia avaliações; exibir os controles e registrar votos exige que a opção esteja ativada. Os identificadores das dicas já avaliadas também ficam apenas em memória durante a sessão, para evitar uma nova solicitação de avaliação. Fechar sem votar não equivale a uma avaliação negativa.
+- **Sincronização pelo iCloud.** Duração e resultado das tentativas, incluindo verificação da conta e preparação. Para notas, classes e atribuições de produtos, e cartões do orçamento, registra também faixas de quantidade de registros e o total de bytes dos dados transferidos, por envio ou recebimento e por sucesso ou falha. Os relatórios não incluem o conteúdo nem os identificadores dos registros.
+- **Planos e compras.** Duração e resultado do carregamento das opções de cobrança e da restauração de assinaturas. Também registra a quantidade de tentativas de compra, agrupada pelo plano, pela opção de cobrança mensal ou anual e pelo resultado: compra verificada, cancelamento, aprovação pendente ou falha.
+- **Dicas de uso.** Contagens de encerramento das dicas exibidas na sessão, agrupadas pelo identificador fixo da dica e pelo motivo: fechamento, ação realizada ou limite de exibições ou de tempo atingido. Quando uma dica oferece avaliação, os relatórios também contam os votos positivos ou negativos, sem texto livre. Os controles de avaliação só aparecem com **Estatísticas de uso** ativada.
 
 Quando o aplicativo passa para segundo plano, o Gastô tenta enviar por HTTPS os resumos que estão em memória a um serviço do desenvolvedor hospedado na Cloudflare. Os relatórios incluem a versão do iOS e, quando disponíveis, a versão do aplicativo, o número da compilação, o modelo de hardware do dispositivo e a origem da instalação (como App Store ou TestFlight). Esse serviço registra o horário de recebimento e guarda os resumos por três meses. O desenvolvedor usa os dados para acompanhar o uso e o desempenho e diagnosticar falhas nas operações do Gastô, considerando esses contextos.
 
@@ -91,7 +93,7 @@ Após o primeiro envio bem-sucedido da sessão, **Relatórios enviados** em Ajus
 
 Na tela de um relatório, você pode compartilhar seu conteúdo completo como um arquivo JSON. O compartilhamento só ocorre por sua iniciativa. Você escolhe o destino, e as cópias compartilhadas ficam sujeitas às regras do serviço ou do destinatário escolhido.
 
-Os relatórios não incluem links, chaves de acesso, termos de busca, itens ou valores das notas, localização ou identificadores da conta, da instalação ou de um dispositivo individual. O modelo de hardware identifica uma categoria de dispositivos, não um aparelho específico. A Cloudflare recebe o endereço IP da conexão para limitar requisições, sem gravá-lo no conjunto de estatísticas. Os envios incluem uma credencial compartilhada por ambiente do aplicativo para filtrar requisições; ela não identifica uma pessoa, conta, instalação ou dispositivo e não é gravada no conjunto de estatísticas.
+Os relatórios não incluem links, chaves de acesso, termos de busca, itens ou valores das notas, localização ou identificadores da conta, da instalação ou de um dispositivo individual. O modelo de hardware identifica uma categoria de dispositivos, não um aparelho específico. A Cloudflare recebe o endereço IP da conexão para limitar requisições, sem gravá-lo no conjunto de estatísticas.
 
 ## Planos e assinaturas
 
@@ -99,7 +101,7 @@ As compras, as cobranças e o gerenciamento das assinaturas do Gastô são proce
 
 O aplicativo usa o StoreKit para obter e verificar informações de compras e assinaturas fornecidas pela Apple, como identificadores de produtos e transações, datas de compra, vencimento e revogação, situação e opção de renovação e elegibilidade para avaliação gratuita. O Gastô usa essas informações no dispositivo para determinar o acesso aos recursos dos planos, restaurar compras e apresentar os detalhes da assinatura.
 
-O Gastô não envia identificadores de produtos ou transações, datas de compra, vencimento ou revogação, opção de cobrança ou renovação, nem elegibilidade para avaliação gratuita a servidores do desenvolvedor. Se você ativar **Estatísticas de uso**, os relatórios incluem apenas as durações e contagens agrupadas por resultado descritas acima, sem histórico individual de compras. Os dados das notas fiscais não são enviados à Apple como parte da verificação das assinaturas.
+O Gastô não envia identificadores de produtos ou transações do StoreKit, datas de compra, vencimento ou revogação, preferência de renovação, nem elegibilidade para avaliação gratuita a servidores do desenvolvedor. Se você ativar **Estatísticas de uso**, os relatórios incluem as durações e contagens agrupadas descritas acima, incluindo a opção de cobrança mensal ou anual nas tentativas de compra, sem histórico individual de compras. Os dados das notas fiscais não são enviados à Apple como parte da verificação das assinaturas.
 
 A Apple também pode disponibilizar ao desenvolvedor relatórios de vendas, reembolsos e assinaturas, incluindo um identificador de assinante e o país ou região, para acompanhamento das assinaturas. O tratamento de dados pela Apple, inclusive de informações de conta e pagamento, é descrito em [App Store e Privacidade][app-store-privacy].
 

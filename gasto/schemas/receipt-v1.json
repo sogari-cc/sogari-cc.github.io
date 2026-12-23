@@ -17,7 +17,7 @@
     },
     "receipt": {
       "$ref": "#/$defs/Receipt",
-      "description": "The imported receipt and any recorded unit amounts."
+      "description": "The imported receipt, inferred amounts, and any manual overrides."
     }
   },
   "additionalProperties": false,
@@ -82,11 +82,17 @@
           "$ref": "#/$defs/ReceiptMetadata",
           "description": "The receipt's issuance and authorization details, if present."
         },
-        "unitAmounts": {
+        "inferredUnitAmounts": {
           "type": "array",
           "items": {"$ref": "#/$defs/ReceiptUnitAmounts"},
-          "description": "Amounts in price-history units represented by one unit sold, in the same order as items.",
+          "description": "Inferred amounts in price-history units represented by one unit sold, in the same order as items.",
           "minItems": 1
+        },
+        "unitAmountOverrides": {
+          "type": "object",
+          "propertyNames": {"pattern": "^(0|[1-9][0-9]*)$"},
+          "additionalProperties": {"$ref": "#/$defs/ReceiptUnitAmounts"},
+          "description": "Whole-item manual amounts keyed by zero-based item position, applied instead of inferred amounts."
         }
       },
       "additionalProperties": false,
@@ -159,8 +165,9 @@
           "description": "The product code shown on the receipt, corresponding to `prod/cProd`. When present, it is nonempty and trimmed."
         },
         "quantity": {
-          "type": "string",
-          "description": "The commercial quantity (`prod/qCom`) as text, preserving the receipt's decimal formatting."
+          "type": "number",
+          "description": "The validated nonnegative commercial quantity (`prod/qCom`); absent when unavailable.",
+          "minimum": 0
         },
         "unit": {
           "type": "string",
@@ -286,8 +293,8 @@
       "type": "object",
       "properties": {
         "package": {
-          "description": "One package per unit sold when sold by the package.",
-          "const": 1
+          "description": "True when sold by the package; absent otherwise. Represents one package per selling unit.",
+          "const": true
         },
         "unknown": {
           "$ref": "#/$defs/ReceiptUnitAmounts.Unknown",
