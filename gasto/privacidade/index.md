@@ -57,9 +57,9 @@ As ações que você adicionar aos atalhos podem usar os resultados, salvar os a
 
 ### Armazenamento no dispositivo
 
-O Gastô guarda as notas fiscais, as quantidades inferidas para comparação de preços (e suas eventuais correções manuais), as classes de produtos e suas atribuições, os cartões do orçamento e seus vínculos, as preferências do aplicativo e o estado das dicas de uso na área privada do aplicativo no dispositivo, sem enviá-los a servidores do desenvolvedor.
+O Gastô guarda as notas fiscais, as quantidades inferidas para comparação de preços (e suas eventuais correções manuais), as classes de produtos e suas atribuições, as regras de classificação, os cartões do orçamento e seus vínculos, as preferências do aplicativo e o estado das dicas de uso na área privada do aplicativo no dispositivo, sem enviá-los a servidores do desenvolvedor.
 
-As regras de classificação de produtos, as sugestões dispensadas e as preferências de exibição do orçamento são mantidas separadamente em cada dispositivo. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva.
+As sugestões de classificação dispensadas, as unidades escolhidas para o histórico de preços e as preferências de exibição do orçamento são mantidas separadamente em cada dispositivo. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva.
 
 Os dados locais do Gastô podem ser incluídos nos backups do sistema conforme os ajustes do dispositivo.
 
@@ -67,13 +67,20 @@ Para apagar os dados guardados na área privada do Gastô, apague o aplicativo d
 
 ### Sincronização pelo iCloud
 
-Quando os ajustes do iOS permitem que o Gastô use o iCloud, o aplicativo sincroniza automaticamente o conteúdo das notas fiscais, as alterações na lixeira e as exclusões definitivas. Também sincroniza os nomes das classes de produtos, seu histórico de renomeações, mesclas e exclusões, e as atribuições de classe por estabelecimento e código de produto. Também sincroniza os cartões do orçamento, seus limites, observações, vínculos e exclusões.
+Quando os ajustes do iOS permitem que o Gastô use o iCloud, o aplicativo sincroniza automaticamente o conteúdo das notas fiscais, as alterações na lixeira e as exclusões definitivas. Também sincroniza as classes de produtos, com suas renomeações, mesclas e exclusões, as atribuições de classe por estabelecimento e código de produto e as regras de classificação, com suas condições e sua ordem. Os cartões do orçamento são sincronizados com seus limites, observações, vínculos e exclusões.
 
-Os registros ficam no banco de dados privado do Gastô no Apple CloudKit, vinculado à sua Conta Apple. Após uma exclusão definitiva de nota fiscal, o registro de sincronização conserva a chave de acesso e as datas de alteração para impedir que cópias antigas reapareçam. Após a exclusão de um cartão do orçamento, a sincronização conserva seu identificador para impedir que ele reapareça em outros dispositivos.
+Os registros ficam no banco de dados privado do Gastô no Apple CloudKit, vinculado à sua Conta Apple.
 
-Para controlar a sincronização no iPhone, abra **Ajustes → [seu nome] → iCloud → Ver Tudo**, ao lado de **Salvo no iCloud**, e selecione **Gastô** para ativar ou desativar a sincronização. Ao desativar o acesso, as notas e os cartões do orçamento continuam disponíveis localmente. Ao reativá-lo com a mesma Conta Apple, o Gastô concilia as alterações locais com as do iCloud. [Ajustes do iCloud por app no Suporte da Apple][icloud-apps]
+Ao excluir definitivamente uma nota fiscal, ela deixa de aparecer no Gastô. O conteúdo é removido do dispositivo e do iCloud quando a exclusão é sincronizada. Se a nota nunca foi sincronizada, o conteúdo é removido do dispositivo na próxima vez que o aplicativo for iniciado. Os outros dispositivos removem suas cópias quando sincronizam. Há duas exceções:
 
-Para gerenciar os dados já sincronizados, abra **Ajustes → [seu nome] → iCloud → Armazenamento** e selecione **Gastô**. Se o iOS oferecer uma opção para apagar seus dados, siga as instruções na tela. A sincronização pode voltar a enviar dados que ainda estejam no dispositivo. Se você não encontrar a opção ou quiser solicitar a exclusão dos dados armazenados no iCloud, use o contato de privacidade desta política. [Gerenciamento do armazenamento do iCloud no Suporte da Apple][icloud-storage]
+- **Recuperação de arquivos danificados.** Se o Gastô precisar recuperar uma biblioteca danificada, ele guarda os arquivos danificados no dispositivo e deixa de fazer ali a limpeza de conteúdos sem uso, para não apagar notas que ainda não foram enviadas. O conteúdo de notas excluídas pode então permanecer nesse dispositivo até que o aplicativo seja apagado.
+- **Envio interrompido.** Se a nota for excluída depois de um envio que não chegou a ser concluído, uma cópia do conteúdo pode permanecer temporariamente no seu banco de dados privado do iCloud até ser removida pela limpeza periódica realizada durante a sincronização, após pelo menos sete dias.
+
+O histórico de sincronização conserva a chave de acesso das notas excluídas, as datas das alterações e, quando aplicável, a origem técnica de alterações automáticas (como o formato de importação, uma automação do Atalhos ou o identificador de uma regra de classificação). Ele também pode conservar dados anteriores de classes, regras e cartões do orçamento alterados ou excluídos. O Gastô usa esse histórico para conciliar os dispositivos, explicar a origem de conflitos e impedir que dados excluídos reapareçam.
+
+Para controlar a sincronização no iPhone, abra **Ajustes → [seu nome] → iCloud → Ver Tudo**, ao lado de **Salvo no iCloud**, e selecione **Gastô** para ativar ou desativar a sincronização. Ao desativar o acesso, os dados continuam disponíveis localmente. Ao reativá-lo com a mesma Conta Apple, o Gastô concilia as alterações locais com as do iCloud. Se você usar outra Conta Apple, a sincronização fica pausada e os dados do dispositivo não são enviados a essa conta. [Ajustes do iCloud por app no Suporte da Apple][icloud-apps]
+
+Para gerenciar os dados já sincronizados, abra **Ajustes → [seu nome] → iCloud → Armazenamento** e selecione **Gastô**. Se o iOS oferecer uma opção para apagar seus dados, siga as instruções na tela. Se os dados do Gastô no iCloud forem apagados ou substituídos, a sincronização fica pausada. Os dados que estão no dispositivo só voltam a ser enviados se você escolher essa opção no aviso do aplicativo. Se você não encontrar a opção ou quiser solicitar a exclusão dos dados armazenados no iCloud, use o contato de privacidade desta política. [Gerenciamento do armazenamento do iCloud no Suporte da Apple][icloud-storage]
 
 ### Relatórios de uso do aplicativo
 
@@ -83,7 +90,7 @@ Quando ativada, a opção registra resumos de desempenho e contagens de operaç�
 
 - **Importação pelo portal fiscal.** Duração das requisições, inclusive das que falham, duração do processamento das páginas e tamanho das respostas de importações concluídas, por UF do emitente, identificada no dispositivo.
 - **Busca em notas, produtos e orçamento.** Duração do processamento, por faixa de quantidade de dados e de tamanho do texto pesquisável em bytes.
-- **Sincronização pelo iCloud.** Duração e resultado das tentativas, incluindo verificação da conta e preparação. Para notas, classes e atribuições de produtos, e cartões do orçamento, registra também faixas de quantidade de registros e o total de bytes dos dados transferidos, por envio ou recebimento e por sucesso ou falha. Os relatórios não incluem o conteúdo nem os identificadores dos registros.
+- **Sincronização pelo iCloud.** Duração das sincronizações que transferem dados, encontram conflitos, aguardam dados ou falham, agrupada por esse resultado. Registra também o tamanho em bytes de cada conteúdo de nota, conjunto de alterações e cópia da biblioteca transferido, por envio ou recebimento. Sincronizações sem novidades, canceladas ou sem uma conta do iCloud disponível não são registradas. Os relatórios não incluem o conteúdo nem os identificadores dos registros.
 - **Planos e compras.** Duração e resultado do carregamento das opções de cobrança e da restauração de assinaturas. Também registra a quantidade de tentativas de compra, agrupada pelo plano, pela opção de cobrança mensal ou anual e pelo resultado: compra verificada, cancelamento, aprovação pendente ou falha.
 - **Dicas de uso.** Contagens de encerramento das dicas exibidas na sessão, agrupadas pelo identificador fixo da dica e pelo motivo: fechamento, ação realizada ou limite de exibições ou de tempo atingido. Quando uma dica oferece avaliação, os relatórios também contam os votos positivos ou negativos, sem texto livre. Os controles de avaliação só aparecem com **Estatísticas de uso** ativada.
 
