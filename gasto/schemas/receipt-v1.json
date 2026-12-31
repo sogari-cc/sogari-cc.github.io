@@ -341,6 +341,14 @@
           "maxProperties": 1
         },
         {
+          "required": ["count"],
+          "properties": {
+            "count": {},
+            "countUnit": {}
+          },
+          "additionalProperties": false
+        },
+        {
           "maxProperties": 1,
           "oneOf": [
             {"required": ["meters"]},
