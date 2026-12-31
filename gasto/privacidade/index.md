@@ -59,7 +59,9 @@ As ações que você adicionar aos atalhos podem usar os resultados, salvar os a
 
 O Gastô guarda as notas fiscais, as quantidades inferidas para comparação de preços (e suas eventuais correções manuais), as classes de produtos e suas atribuições, as regras de classificação, os cartões do orçamento e seus vínculos, as preferências do aplicativo e o estado das dicas de uso na área privada do aplicativo no dispositivo, sem enviá-los a servidores do desenvolvedor.
 
-As sugestões de classificação dispensadas, as unidades escolhidas para o histórico de preços e as preferências de exibição do orçamento são mantidas separadamente em cada dispositivo. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva.
+As classes de produtos continuam salvas e disponíveis mesmo sem produtos ou categorias vinculados. Você pode excluí-las ou mesclá-las explicitamente.
+
+As sugestões de classificação dispensadas, as unidades escolhidas para o histórico de preços, as preferências de exibição do orçamento e as classes de produtos fixadas são mantidas separadamente em cada dispositivo. As notas na lixeira ficam no dispositivo até a restauração ou exclusão definitiva.
 
 Os dados locais do Gastô podem ser incluídos nos backups do sistema conforme os ajustes do dispositivo.
 
